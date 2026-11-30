@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T20:53:38Z",
+  "generated_at": "2026-11-30T22:03:06Z",
   "version": "p2.0.1",
   "overview": {
     "signals": 14,
@@ -9,7 +9,7 @@
     "experiments": 0,
     "decisions": 0,
     "cycles": 1,
-    "products": 15
+    "products": 16
   },
   "signals": [
     {
@@ -385,6 +385,16 @@
       "href": "../products/weekly/2026-w38/",
       "generated_at": "2026-09-17T14:19:22Z",
       "diversity_score": null
+    },
+    {
+      "week": "2026-W49",
+      "title": "حاسبة بسيطة",
+      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
+      "path": "calculator",
+      "build_method": "deterministic",
+      "href": "../products/weekly/2026-W49/",
+      "generated_at": "2026-11-30T22:02:31Z",
+      "diversity_score": 54.3
     },
     {
       "week": "2026-W48",
