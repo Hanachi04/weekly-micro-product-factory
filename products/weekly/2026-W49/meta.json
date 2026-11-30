@@ -1,0 +1,18 @@
+{
+  "week": "2026-W49",
+  "title": "حاسبة بسيطة",
+  "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
+  "path": "calculator",
+  "build_method": "deterministic",
+  "generated_at": "2026-11-30T22:02:31Z",
+  "source_issue_number": "5",
+  "lang": "ar",
+  "quality_score": null,
+  "diversity_score": 54.3,
+  "diversity_components": {
+    "color": 70.0,
+    "structure": 42.5,
+    "text": 60.5,
+    "type": 37.5
+  }
+}
