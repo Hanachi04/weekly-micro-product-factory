@@ -1,6 +1,22 @@
 {
   "products": [
     {
+      "week": "2026-W50",
+      "title": "حاسبة بسيطة",
+      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
+      "path": "products/weekly/2026-W50",
+      "template": "calculator",
+      "build_method": "deterministic",
+      "generated_at": "2026-12-07T22:29:06Z",
+      "source_issue_number": null,
+      "diversity_tags": [],
+      "votes": null,
+      "lang": "ar",
+      "diversity_score": 47.2,
+      "critic_score": null,
+      "critic_verdict": null
+    },
+    {
       "week": "2026-W49",
       "title": "حاسبة بسيطة",
       "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
@@ -258,6 +274,6 @@
       "generated_at": "2026-09-17T14:17:08Z"
     }
   ],
-  "last_updated": "2026-11-30T22:02:31Z",
-  "total_count": 16
+  "last_updated": "2026-12-07T22:29:06Z",
+  "total_count": 17
 }
