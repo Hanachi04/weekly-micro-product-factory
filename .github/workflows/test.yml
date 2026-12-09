@@ -32,6 +32,9 @@ jobs:
       - name: Run pytest
         run: pytest tests/ -q --tb=short
 
+      - name: Check product uniqueness
+        run: python scripts/check_product_uniqueness.py
+
       - name: Check locale key parity
         run: |
           python3 -c "
