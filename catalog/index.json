@@ -141,22 +141,6 @@
       "critic_verdict": null
     },
     {
-      "week": "2026-w51",
-      "title": "حاسبة بسيطة",
-      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
-      "path": "products/weekly/2026-w51",
-      "template": "calculator",
-      "build_method": "deterministic",
-      "generated_at": "2026-09-17T18:09:42Z",
-      "source_issue_number": null,
-      "diversity_tags": [],
-      "votes": null,
-      "lang": "ar",
-      "diversity_score": 73.5,
-      "critic_score": null,
-      "critic_verdict": null
-    },
-    {
       "week": "2026-w48",
       "title": "قائمة النقود",
       "description": "صفحة بسيطة تساعدك على تسجيل وإدارة نصائح الزبائن في مقهى صغير بدون اتصال بالإنترنت. كل ما تحتاجه هو إدخال المبالغ في الجدول، وسيحسب الرصيد تلقائياً. يمكنك حفظ البيانات محلياً في المتصفح أو إعادة تعيينها عند الحاجة. سهلة الاستخدام، سريعة، ومصممة خصيصاً لتلبية احتياجاتك اليومية.",
@@ -231,5 +215,5 @@
     }
   ],
   "last_updated": "2026-12-07T22:29:06Z",
-  "total_count": 15
+  "total_count": 14
 }
