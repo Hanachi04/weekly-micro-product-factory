@@ -236,27 +236,8 @@ jobs:
         env:
           INPUT_TEMPLATE: ${{ github.event.inputs.template_name }}
         run: |
-          if [ -n "$INPUT_TEMPLATE" ]; then
-            TEMPLATE="$INPUT_TEMPLATE"
-            echo "Template from input: $TEMPLATE"
-          else
-            mapfile -t TEMPLATES < <(ls -d templates/*/ 2>/dev/null | xargs -n1 basename)
-            if [ ${#TEMPLATES[@]} -eq 0 ]; then
-              echo "ERROR: no templates found"
-              exit 1
-            fi
-            IDX=$((RANDOM % ${#TEMPLATES[@]}))
-            TEMPLATE="${TEMPLATES[$IDX]}"
-            echo "Random template: $TEMPLATE"
-          fi
-
-          if [ ! -d "templates/$TEMPLATE" ] || [ ! -f "templates/$TEMPLATE/index.html" ]; then
-            echo "ERROR: templates/$TEMPLATE/index.html missing"
-            exit 1
-          fi
-
-          # Diversity gate: refuse the same template as the previous 2 products
-          # (read template from meta.json "path", sorted by generated_at desc)
+          # Diversity policy: avoid the templates used by the two newest products.
+          # Read template from meta.json "path", sorted by generated_at desc.
           PREV_TEMPLATES=$(python3 - << 'PYEOF'
           import json, glob
           metas = []
@@ -272,13 +253,52 @@ jobs:
                   print(tpl)
           PYEOF
           )
-          if printf '%s\n' "$PREV_TEMPLATES" | grep -qx "$TEMPLATE"; then
+
+          if [ -n "$INPUT_TEMPLATE" ]; then
+            TEMPLATE="$INPUT_TEMPLATE"
+            echo "Template from input: $TEMPLATE"
+          else
+            mapfile -t TEMPLATES < <(ls -d templates/*/ 2>/dev/null | xargs -n1 basename)
+            if [ ${#TEMPLATES[@]} -eq 0 ]; then
+              echo "ERROR: no templates found"
+              exit 1
+            fi
+            ELIGIBLE_TEMPLATES=()
+            for candidate in "${TEMPLATES[@]}"; do
+              if ! printf '%s\n' "$PREV_TEMPLATES" | grep -qx "$candidate"; then
+                ELIGIBLE_TEMPLATES+=("$candidate")
+              fi
+            done
+            # If every template was used recently, fall back to all templates;
+            # the explicit-input diversity gate below still blocks repeats.
+            if [ ${#ELIGIBLE_TEMPLATES[@]} -eq 0 ]; then
+              ELIGIBLE_TEMPLATES=("${TEMPLATES[@]}")
+            fi
+            IDX=$((RANDOM % ${#ELIGIBLE_TEMPLATES[@]}))
+            TEMPLATE="${ELIGIBLE_TEMPLATES[$IDX]}"
+            echo "Random non-recent template: $TEMPLATE"
+          fi
+
+          if [ ! -d "templates/$TEMPLATE" ] || [ ! -f "templates/$TEMPLATE/index.html" ]; then
+            echo "ERROR: templates/$TEMPLATE/index.html missing"
+            exit 1
+          fi
+
+          if [ -n "$INPUT_TEMPLATE" ] && printf '%s\n' "$PREV_TEMPLATES" | grep -qx "$TEMPLATE"; then
             echo "::error::template '$TEMPLATE' repeated in previous 2 products (diversity gate). Re-run with a different template_name."
             exit 1
           fi
 
           echo "template_name=${TEMPLATE}" >> "$GITHUB_OUTPUT"
           echo "Selected template: $TEMPLATE"
+
+      - name: Check candidate uniqueness
+        if: "${{ steps.resolve_idea.outputs.idea_title != '' }}"
+        env:
+          CANDIDATE_TITLE: ${{ steps.resolve_idea.outputs.idea_title }}
+          CANDIDATE_TEMPLATE: ${{ steps.choose_template.outputs.template_name }}
+        run: |
+          python scripts/check_product_uniqueness.py --candidate-title "$CANDIDATE_TITLE" --candidate-template "$CANDIDATE_TEMPLATE"
 
   smart-agents:
     name: Smart Agents

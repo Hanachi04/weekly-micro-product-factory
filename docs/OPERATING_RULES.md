@@ -228,3 +228,13 @@ See [`docs/P8_CLOSED_AUTONOMOUS_LOOP.md`](P8_CLOSED_AUTONOMOUS_LOOP.md).
 
 - Hierarchy: Kill Switch → Guardrails → Policy → Orchestrator → P0–P7 → LLM proposals
 - No public publish; dry-run default for safety
+
+## 22. Product uniqueness and SaaS direction
+
+See [`docs/PRODUCT_UNIQUENESS.md`](PRODUCT_UNIQUENESS.md).
+
+- Active `week_id` values are unique case-insensitively.
+- New product titles must not duplicate an active product after normalization.
+- Automatic template selection avoids the templates used by the two newest products.
+- New products must state a concrete user problem, audience, value proposition, core workflow, conversion path, retention signal, and monetization hypothesis.
+- Legacy repeated demo titles are warnings, not patterns for new products.
