@@ -152,6 +152,16 @@ jobs:
             exit 1
           fi
 
+          # Block case-insensitive collision (2026-W48 vs 2026-w48, 2026-W51 vs 2026-w51)
+          for existing in products/weekly/*/; do
+            [ -d "$existing" ] || continue
+            ex=$(basename "$existing")
+            if [ "$(printf '%s' "$ex" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$WEEK_ID" | tr '[:upper:]' '[:lower:]')" ]; then
+              echo "::error::week_id '$WEEK_ID' collides with existing $ex (case-insensitive)"
+              exit 1
+            fi
+          done
+
           TARGET_PATH="products/weekly/${WEEK_ID}"
           echo "week_id=${WEEK_ID}" >> "$GITHUB_OUTPUT"
           echo "target_path=${TARGET_PATH}" >> "$GITHUB_OUTPUT"
@@ -242,6 +252,28 @@ jobs:
 
           if [ ! -d "templates/$TEMPLATE" ] || [ ! -f "templates/$TEMPLATE/index.html" ]; then
             echo "ERROR: templates/$TEMPLATE/index.html missing"
+            exit 1
+          fi
+
+          # Diversity gate: refuse the same template as the previous 2 products
+          # (read template from meta.json "path", sorted by generated_at desc)
+          PREV_TEMPLATES=$(python3 - << 'PYEOF'
+          import json, glob
+          metas = []
+          for f in glob.glob("products/weekly/*/meta.json"):
+              try:
+                  m = json.load(open(f, encoding="utf-8"))
+                  metas.append((m.get("generated_at") or "", m.get("path") or ""))
+              except Exception:
+                  pass
+          metas.sort(reverse=True)
+          for _, tpl in metas[:2]:
+              if tpl:
+                  print(tpl)
+          PYEOF
+          )
+          if printf '%s\n' "$PREV_TEMPLATES" | grep -qx "$TEMPLATE"; then
+            echo "::error::template '$TEMPLATE' repeated in previous 2 products (diversity gate). Re-run with a different template_name."
             exit 1
           fi
 
