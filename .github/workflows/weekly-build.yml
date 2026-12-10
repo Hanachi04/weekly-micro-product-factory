@@ -11,14 +11,15 @@ on:
         type: string
         default: ''
       template_name:
-        description: 'Deterministic template to use'
+        description: 'auto picks a random template avoiding the last two products; choose one to use it deterministically'
         required: false
         type: choice
         options:
+          - auto
           - calculator
           - landing-page
           - weekly-tracker
-        default: calculator
+        default: auto
       enable_ai:
         description: 'Run smart agents (triage + diversity). Requires API secrets.'
         required: false
@@ -254,8 +255,17 @@ jobs:
           PYEOF
           )
 
-          if [ -n "$INPUT_TEMPLATE" ]; then
-            TEMPLATE="$INPUT_TEMPLATE"
+          # "auto" (or an omitted value on schedule) means: pick randomly
+          # avoiding the last two templates. A named template is explicit
+          # and must pass the diversity gate below. Explicit "auto" is
+          # required because a choice input cannot be empty in the UI.
+          EXPLICIT_TEMPLATE=""
+          if [ -n "$INPUT_TEMPLATE" ] && [ "$INPUT_TEMPLATE" != "auto" ]; then
+            EXPLICIT_TEMPLATE="$INPUT_TEMPLATE"
+          fi
+
+          if [ -n "$EXPLICIT_TEMPLATE" ]; then
+            TEMPLATE="$EXPLICIT_TEMPLATE"
             echo "Template from input: $TEMPLATE"
           else
             mapfile -t TEMPLATES < <(ls -d templates/*/ 2>/dev/null | xargs -n1 basename)
@@ -276,7 +286,7 @@ jobs:
             fi
             IDX=$((RANDOM % ${#ELIGIBLE_TEMPLATES[@]}))
             TEMPLATE="${ELIGIBLE_TEMPLATES[$IDX]}"
-            echo "Random non-recent template: $TEMPLATE"
+            echo "Random non-recent template: $TEMPLATE (input="${INPUT_TEMPLATE:-}")"
           fi
 
           if [ ! -d "templates/$TEMPLATE" ] || [ ! -f "templates/$TEMPLATE/index.html" ]; then
@@ -284,7 +294,7 @@ jobs:
             exit 1
           fi
 
-          if [ -n "$INPUT_TEMPLATE" ] && printf '%s\n' "$PREV_TEMPLATES" | grep -qx "$TEMPLATE"; then
+          if [ -n "$EXPLICIT_TEMPLATE" ] && printf '%s\n' "$PREV_TEMPLATES" | grep -qx "$TEMPLATE"; then
             echo "::error::template '$TEMPLATE' repeated in previous 2 products (diversity gate). Re-run with a different template_name."
             exit 1
           fi
