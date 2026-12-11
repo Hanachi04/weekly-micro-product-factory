@@ -303,12 +303,19 @@ jobs:
           echo "Selected template: $TEMPLATE"
 
       - name: Check candidate uniqueness
-        if: "${{ steps.resolve_idea.outputs.idea_title != '' }}"
         env:
           CANDIDATE_TITLE: ${{ steps.resolve_idea.outputs.idea_title }}
           CANDIDATE_TEMPLATE: ${{ steps.choose_template.outputs.template_name }}
         run: |
-          python scripts/check_product_uniqueness.py --candidate-title "$CANDIDATE_TITLE" --candidate-template "$CANDIDATE_TEMPLATE"
+          # Catalog guard runs on every path (the script always checks
+          # week-id collisions and missing paths). The candidate
+          # title/template check only applies when a title exists
+          # (AI paths); the deterministic path has no candidate title.
+          if [ -n "$CANDIDATE_TITLE" ]; then
+            python scripts/check_product_uniqueness.py --candidate-title "$CANDIDATE_TITLE" --candidate-template "$CANDIDATE_TEMPLATE"
+          else
+            python scripts/check_product_uniqueness.py
+          fi
 
   smart-agents:
     name: Smart Agents
