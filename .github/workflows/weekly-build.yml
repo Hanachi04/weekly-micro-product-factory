@@ -787,6 +787,23 @@ jobs:
           ls -la "$TARGET"
           cat "$TARGET/meta.json"
 
+      - name: Check generated product title uniqueness
+        env:
+          TARGET: ${{ needs.prepare.outputs.target_path }}
+          TEMPLATE: ${{ needs.prepare.outputs.template_name }}
+        run: |
+          # Post-generation gate: the assembled meta.json title only exists
+          # now (deterministic template name or AI content title), after the
+          # prepare-stage candidate check. Reject before catalog update and
+          # commit when it duplicates an active title or repeats a recent
+          # template. No continue-on-error: a duplicate must not publish.
+          GENERATED_TITLE=$(python3 -c "import json, os; print(json.load(open(os.path.join(os.environ['TARGET'], 'meta.json'), encoding='utf-8')).get('title', '') or '')")
+          if [ -z "$GENERATED_TITLE" ]; then
+            echo "::error::generated product title is empty in $TARGET/meta.json"
+            exit 1
+          fi
+          python3 scripts/check_product_uniqueness.py --candidate-title "$GENERATED_TITLE" --candidate-template "$TEMPLATE"
+
       - name: Attach critic and diversity scores to meta
         if: success()
         continue-on-error: true
