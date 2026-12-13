@@ -483,7 +483,7 @@ jobs:
           persist-credentials: false
 
       - name: Download AI artifacts
-        if: ${{ github.event_name == 'workflow_dispatch' && needs.prepare.outputs.use_ai == 'true' && needs.smart-agents.result == 'success' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.prepare.outputs.use_ai == 'true' && needs.smart-agents.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: agent-outputs-${{ needs.prepare.outputs.week_id }}
@@ -621,7 +621,7 @@ jobs:
           echo "Validation passed"
 
       - name: Download AI for soft checks
-        if: ${{ github.event_name == 'workflow_dispatch' && needs.prepare.outputs.use_ai == 'true' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.prepare.outputs.use_ai == 'true' }}
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -629,7 +629,7 @@ jobs:
           path: ai_check
 
       - name: AI soft quality review
-        if: ${{ github.event_name == 'workflow_dispatch' && needs.prepare.outputs.use_ai == 'true' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.prepare.outputs.use_ai == 'true' }}
         continue-on-error: true
         run: |
           if [ ! -f ai_check/generated_index.html ]; then
@@ -718,7 +718,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download AI artifacts for publish
-        if: ${{ github.event_name == 'workflow_dispatch' && needs.prepare.outputs.use_ai == 'true' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.prepare.outputs.use_ai == 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: agent-outputs-${{ needs.prepare.outputs.week_id }}
