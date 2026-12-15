@@ -101,6 +101,23 @@ def _pick_base_template(templates_dir: str, card: dict[str, Any]) -> Path:
     return path
 
 
+def _replace_document_title(html: str, title: str) -> str:
+    """Set the first <title> to the product title (HTML-escaped).
+
+    Template injection only replaced <h1>, so fallback products kept the
+    base template's <title> (e.g. a habit-tracker tab title on an unrelated
+    product). The catalog/meta title comes from content.json, so the
+    document title must come from there too.
+    """
+    if not title:
+        return html
+    escaped = esc(title)
+    return re.sub(
+        r"<title>.*?</title>", lambda _m: f"<title>{escaped}</title>", html,
+        count=1, flags=re.DOTALL | re.IGNORECASE,
+    )
+
+
 def _inject_fallback(base_html: str, content: dict[str, Any], card: dict[str, Any]) -> str:
     """Deterministic CSS variable + text injection when LLM unavailable."""
     palette = card.get("suggested_palette") or ["#1a365d", "#ed8936", "#f7fafc"]
@@ -113,7 +130,8 @@ def _inject_fallback(base_html: str, content: dict[str, Any], card: dict[str, An
     bg = safe_css_color(palette[2] if len(palette) > 2 else None, "#f7fafc")
 
     # LLM/user-sourced text: always HTML-escaped before insertion.
-    title = esc(content.get("title") or "منتج مصغّر")
+    raw_title = content.get("title") or "منتج مصغّر"
+    title = esc(raw_title)
     desc = esc(content.get("description") or "")
     cta = esc(content.get("cta_primary") or "ابدأ")
     footer = esc(content.get("footer") or "")
@@ -136,6 +154,8 @@ button, .cta, a.cta {{ background: var(--ai-primary) !important; border-color: v
 
     # Replacements use lambdas so backslashes in values are never treated
     # as regex group references / escapes.
+    # Replace first <title>...</title> so the browser tab matches the product
+    html = _replace_document_title(html, raw_title)
     # Replace first <h1>...</h1>
     html = re.sub(
         r"<h1[^>]*>.*?</h1>", lambda _m: f"<h1>{title}</h1>", html,
@@ -274,6 +294,10 @@ def design_product(
     # Ensure RTL
     if 'dir="rtl"' not in html and "dir='rtl'" not in html:
         html = html.replace("<html", '<html lang="ar" dir="rtl"', 1)
+
+    # Document title must match the catalog/content title on every path
+    # (LLM output may keep the base template's <title>).
+    html = _replace_document_title(html, content.get("title") or "")
 
     # GitHub Pages sends no security headers: CSP via <meta>, first in <head>.
     html = add_csp(html)
