@@ -1,0 +1,18 @@
+{
+  "diversity_score": 81.4,
+  "components": {
+    "color": 69.6,
+    "structure": 72.5,
+    "text": 99.8,
+    "type": 87.5
+  },
+  "history_compared": 8,
+  "new_colors_sample": [
+    "#0f172a",
+    "#ea580c",
+    "#0d9488",
+    "#f7fafc",
+    "#1a202c"
+  ],
+  "type_repeats_in_window": 1
+}
