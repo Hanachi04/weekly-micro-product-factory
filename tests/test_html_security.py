@@ -85,9 +85,25 @@ def test_fallback_escapes_xss_in_all_fields():
     content = {"title": XSS, "description": XSS, "cta_primary": XSS, "footer": XSS}
     out = design_agent._inject_fallback(TEMPLATE, content, {})
     assert "<img" not in out
-    assert out.count(XSS_ESC) == 4
+    assert out.count(XSS_ESC) == 5
+    assert f"<title>{XSS_ESC}</title>" in out
     assert f"<h1>{XSS_ESC}</h1>" in out
     assert f"<footer>{XSS_ESC}</footer>" in out
+
+
+def test_fallback_replaces_document_title():
+    content = {"title": "بوابة تأكيد الشحنات"}
+    out = design_agent._inject_fallback(TEMPLATE, content, {})
+    assert "<title>بوابة تأكيد الشحنات</title>" in out
+    assert "<title>T</title>" not in out
+    assert "<h1>بوابة تأكيد الشحنات</h1>" in out
+
+
+def test_llm_html_title_set_from_content(tmp_path, monkeypatch):
+    meta, out, _ = _run_with_llm(tmp_path, monkeypatch, GOOD_AI_HTML)
+    assert meta["source"] == "llm"
+    assert "<title>Hello</title>" in out
+    assert "<title>AI</title>" not in out
 
 
 def test_fallback_backslash_title_does_not_crash():
