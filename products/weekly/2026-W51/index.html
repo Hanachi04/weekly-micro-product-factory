@@ -1,98 +1,364 @@
-<!-- design_agent: fallback | palette=#0F172A,#EA580C,#0D9488 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>متتبع العادات الأسبوعي</title>
-  <style>
-
-:root {
-  --ai-primary: #0F172A;
-  --ai-secondary: #EA580C;
-  --ai-bg: #0D9488;
-}
-body { background: var(--ai-bg) !important; }
-h1, h2 { color: var(--ai-primary) !important; }
-button, .cta, a.cta { background: var(--ai-primary) !important; border-color: var(--ai-primary) !important; }
-
-
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f7fafc;color:#1a202c;min-height:100vh;padding:1rem;display:flex;flex-direction:column;align-items:center}
-    h1{font-size:1.35rem;color:#2c7a7b;margin:1rem 0 .35rem;text-align:center}
-    .sub{font-size:.85rem;color:#718096;margin-bottom:1.25rem;text-align:center}
-    .card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.1rem;width:100%;max-width:360px}
-    label{display:block;font-size:.8rem;color:#4a5568;margin-bottom:.35rem}
-    input[type=text]{width:100%;padding:.55rem .7rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;margin-bottom:1rem;direction:rtl}
-    table{width:100%;border-collapse:collapse}
-    th,td{text-align:center;padding:.55rem .2rem;font-size:.85rem}
-    th{color:#4a5568;font-weight:600}
-    td button{width:36px;height:36px;border:2px solid #e2e8f0;border-radius:50%;background:#f7fafc;cursor:pointer;font-size:1rem;transition:all .15s}
-    td button.done{background:#38b2ac;border-color:#38b2ac;color:#fff}
-    .actions{display:flex;gap:.5rem;margin-top:1rem}
-    .actions button{flex:1;padding:.6rem;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer}
-    .save{background:#2c7a7b;color:#fff}
-    .reset{background:#fed7d7;color:#c53030}
-    .msg{text-align:center;font-size:.8rem;color:#38b2ac;margin-top:.6rem;min-height:1.2em}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة تأكيد الشحنات</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f5;color:#1a202c;min-height:100vh;padding:1rem}
+header{max-width:1180px;margin:0 auto 1rem;background:#0f172a;color:#fff;border-radius:14px;padding:1.1rem 1.25rem}
+header h1{font-size:1.4rem;text-align:right}
+header .desc{font-size:.88rem;line-height:1.7;color:#cbd5e1;margin-top:.4rem}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:1rem;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.1rem;margin-bottom:1rem}
+.card h2{font-size:1.05rem;color:#0f172a;margin-bottom:.9rem;border-bottom:2px solid #0d9488;padding-bottom:.45rem}
+label{display:block;font-size:.82rem;color:#4a5568;margin-bottom:.3rem;font-weight:600}
+input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;padding:.55rem .7rem;border:1px solid #cbd5e1;border-radius:9px;font-size:1rem;margin-bottom:.8rem;background:#fff;color:#1a202c;direction:rtl}
+textarea{resize:vertical;line-height:1.6}
+button{border:none;border-radius:9px;padding:.55rem 1rem;font-size:.92rem;font-weight:700;cursor:pointer;background:#0f172a;color:#fff}
+button:hover{opacity:.88}
+button.secondary{background:#0d9488}
+button.danger{background:#fff;color:#c53030;border:1px solid #fed7d7}
+button.ghost{background:#edf2f7;color:#1a202c}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}
+.warn{display:none;background:#fff5f5;border:1px solid #feb2b2;color:#c53030;border-radius:9px;padding:.5rem .7rem;font-size:.85rem;margin-bottom:.8rem;line-height:1.6}
+.warn.show{display:block}
+.msg{min-height:1.4em;font-size:.88rem;margin-top:.6rem;color:#0d9488;line-height:1.6}
+.total-line{font-size:.95rem;margin-bottom:.6rem}
+.total-line strong{color:#ea580c;font-size:1.1rem}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin-bottom:1rem;text-align:center}
+@media(max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-box{background:#f7fafc;border:1px solid #e2e8f0;border-radius:11px;padding:.7rem .3rem}
+.stat-box .num{font-size:1.35rem;font-weight:800;color:#0f172a}
+.stat-box .lbl{font-size:.78rem;color:#718096;margin-top:.15rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-bottom:.4rem}
+th,td{padding:.5rem .45rem;border-bottom:1px solid #edf2f7;text-align:right}
+th{color:#4a5568;font-size:.8rem}
+.order{border:1px solid #e2e8f0;border-radius:12px;padding:.85rem;margin-bottom:.7rem;background:#fbfdff}
+.order-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem}
+.order-name{font-weight:800;font-size:1rem}
+.badge{font-size:.75rem;font-weight:700;border-radius:999px;padding:.2rem .65rem;background:#fef3c7;color:#92400e}
+.badge.confirmed{background:#c6f6d5;color:#22543d}
+.badge.cancelled{background:#fed7d7;color:#822727}
+.badge.returned{background:#e9d8fd;color:#44337a}
+.order p{font-size:.87rem;line-height:1.7;color:#2d3748}
+.dup-badge{display:inline-block;background:#fff5f5;border:1px solid #feb2b2;color:#c53030;border-radius:999px;font-size:.72rem;font-weight:700;padding:.12rem .55rem;margin-right:.4rem}
+.order .controls{display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;margin-top:.6rem}
+.order .controls .field{flex:1;min-width:140px}
+.order .controls select{margin-bottom:0}
+.empty{font-size:.9rem;color:#718096;line-height:1.7}
+.hidden{display:none}
+footer{max-width:1180px;margin:0 auto;font-size:.8rem;color:#718096;line-height:1.7;text-align:center;padding-bottom:1rem}
+#confirm-box{border:2px dashed #0d9488;border-radius:12px;padding:.9rem;margin-top:1rem;background:#f0fdfa}
+#confirm-box h3{font-size:.95rem;margin-bottom:.6rem;color:#0f172a}
+</style>
 </head>
 <body>
+<header>
   <h1>بوابة تأكيد الشحنات</h1>
-  <p class="desc">أداة تشغيلية مباشرة لبائعي المتاجر الإلكترونية في الجزائر لإدارة عمليات ما قبل الشحن وخفض نسبة المرتجعات. تتيح تسجيل بيانات العميل والولاية والمقاس، وحساب إجمالي التكلفة، مع فحص فوري لتكرار أرقام الهواتف وتوليد نصوص المكالمات ورسائل التأكيد. تتبع طوابير المعالجة وإحصاءات التأكيد والمرتجع أسبوعياً لكل ولاية محلياً داخل متصفحك.</p>
-  <div class="card">
-    <label for="habit">اسم العادة</label>
-    <input type="text" id="habit" placeholder="مثال: قراءة 20 دقيقة" maxlength="40">
-    <table>
-      <thead><tr>
-        <th>سبت</th><th>أحد</th><th>إثن</th><th>ثلا</th><th>أرب</th><th>خمي</th><th>جمع</th>
-      </tr></thead>
-      <tbody><tr id="days"></tr></tbody>
-    </table>
-    <div class="actions">
-      <button class="save" onclick="save()">حفظ</button>
-      <button class="reset" onclick="resetAll()">إعادة</button>
+  <p class="desc">أداة تشغيلية مباشرة لبائعي المتاجر الإلكترونية في الجزائر لإدارة عمليات ما قبل الشحن وخفض نسبة المرتجعات. تتيح تسجيل بيانات العميل والولاية والمقاس، وحساب إجمالي التكلفة، مع فحص فوري لتكرار أرقام الهواتف وتوليد نصوص المكالمات ورسائل التأكيد. تتبع طوابير المعالجة وإحصاءات التأكيد والمرتجع أسبوعيًا لكل ولاية محليًا داخل متصفحك.</p>
+</header>
+<div class="layout">
+  <section class="card">
+    <h2>تسجيل طلب</h2>
+    <label for="f-name">اسم العميل</label>
+    <input type="text" id="f-name" autocomplete="off">
+    <label for="f-phone">رقم الهاتف</label>
+    <input type="tel" id="f-phone" autocomplete="off" inputmode="tel">
+    <p class="warn" id="phone-warn"></p>
+    <label for="f-wilaya">الولاية</label>
+    <input type="text" id="f-wilaya" list="wilayas" autocomplete="off">
+    <datalist id="wilayas">
+      <option value="أدرار"></option><option value="الشلف"></option><option value="الأغواط"></option><option value="أم البواقي"></option><option value="باتنة"></option><option value="بجاية"></option><option value="بسكرة"></option><option value="بشار"></option><option value="البليدة"></option><option value="البويرة"></option><option value="تمنراست"></option><option value="تبسة"></option><option value="تلمسان"></option><option value="تيارت"></option><option value="تيزي وزو"></option><option value="الجزائر العاصمة"></option><option value="الجلفة"></option><option value="جيجل"></option><option value="سطيف"></option><option value="سعيدة"></option><option value="سكيكدة"></option><option value="سيدي بلعباس"></option><option value="عنابة"></option><option value="قالمة"></option><option value="قسنطينة"></option><option value="المدية"></option><option value="مستغانم"></option><option value="المسيلة"></option><option value="معسكر"></option><option value="ورقلة"></option><option value="وهران"></option><option value="البيض"></option><option value="إليزي"></option><option value="برج بوعريريج"></option><option value="بومرداس"></option><option value="الطارف"></option><option value="تندوف"></option><option value="تيسمسيلت"></option><option value="الوادي"></option><option value="خنشلة"></option><option value="سوق أهراس"></option><option value="تيبازة"></option><option value="ميلة"></option><option value="عين الدفلى"></option><option value="النعامة"></option><option value="عين تموشنت"></option><option value="غرداية"></option><option value="غليزان"></option><option value="تيميمون"></option><option value="برج باجي مختار"></option><option value="أولاد جلال"></option><option value="بني عباس"></option><option value="عين صالح"></option><option value="عين قزام"></option><option value="تقرت"></option><option value="جانت"></option><option value="المغير"></option><option value="المنيعة"></option>
+    </datalist>
+    <label for="f-product">المنتج</label>
+    <input type="text" id="f-product" autocomplete="off">
+    <label for="f-size">المقاس</label>
+    <input type="text" id="f-size" autocomplete="off">
+    <label for="f-price">سعر المنتج (دج)</label>
+    <input type="number" id="f-price" min="0" step="1" inputmode="numeric">
+    <label for="f-fee">رسوم التوصيل (دج)</label>
+    <input type="number" id="f-fee" min="0" step="1" inputmode="numeric">
+    <label for="f-method">طريقة الاستلام</label>
+    <select id="f-method">
+      <option value="توصيل إلى المنزل">توصيل إلى المنزل</option>
+      <option value="الاستلام من المكتب">الاستلام من المكتب</option>
+    </select>
+    <p class="total-line">المجموع: <strong id="total-preview">0</strong> دج</p>
+    <button type="button" id="save-btn">حفظ الطلب</button>
+    <p class="msg" id="form-msg"></p>
+    <div id="confirm-box" class="hidden">
+      <h3>نص التأكيد الجاهز</h3>
+      <textarea id="confirm-text" rows="6" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" class="secondary" id="copy-btn">نسخ النص</button>
+        <button type="button" class="ghost" id="close-confirm">إغلاق</button>
+      </div>
+      <p class="msg" id="copy-msg"></p>
     </div>
-    <p class="msg" id="msg"></p>
-  </div>
-  <script>
-    const KEY='habit-tracker-v1';
-    const daysEl=document.getElementById('days');
-    const habitEl=document.getElementById('habit');
-    const msgEl=document.getElementById('msg');
-    let state=[false,false,false,false,false,false,false];
-    function render(){
-      daysEl.innerHTML='';
-      state.forEach((d,i)=>{
-        const b=document.createElement('td');
-        const btn=document.createElement('button');
-        btn.textContent=d?'✓':'';
-        if(d)btn.classList.add('done');
-        btn.onclick=()=>{state[i]=!state[i];render();};
-        b.appendChild(btn);daysEl.appendChild(b);
+  </section>
+  <section>
+    <div class="card">
+      <h2>إحصاءات الأسبوع حسب الحالة</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num" id="stat-all">0</div><div class="lbl">الكل</div></div>
+        <div class="stat-box"><div class="num" id="stat-pending">0</div><div class="lbl">قيد الانتظار</div></div>
+        <div class="stat-box"><div class="num" id="stat-confirmed">0</div><div class="lbl">مؤكد</div></div>
+        <div class="stat-box"><div class="num" id="stat-cancelled">0</div><div class="lbl">ملغي</div></div>
+        <div class="stat-box"><div class="num" id="stat-returned">0</div><div class="lbl">مرتجع</div></div>
+      </div>
+      <h2>حسب الولاية</h2>
+      <table><thead><tr><th>الولاية</th><th>الكل</th><th>مؤكد</th><th>مرتجع</th></tr></thead><tbody id="stats-wilaya"></tbody></table>
+      <h2>حسب المنتج</h2>
+      <table><thead><tr><th>المنتج</th><th>الكل</th><th>مؤكد</th><th>مرتجع</th></tr></thead><tbody id="stats-product"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>الطلبات</h2>
+      <label for="status-filter">تصفية حسب الحالة</label>
+      <select id="status-filter">
+        <option value="الكل">الكل</option>
+        <option value="قيد الانتظار">قيد الانتظار</option>
+        <option value="مؤكد">مؤكد</option>
+        <option value="ملغي">ملغي</option>
+        <option value="مرتجع">مرتجع</option>
+      </select>
+      <div id="orders-list"></div>
+      <p class="empty" id="empty-msg">لا توجد طلبات بعد. سجّل أول طلب من النموذج، وسيظهر هنا لمتابعة حالته ومحاولات الاتصال به.</p>
+    </div>
+  </section>
+</div>
+<footer>البيانات تُحفظ محليًا في متصفحك فقط، دون ربط خارجي. لا إرسال تلقائي للرسائل ولا اتصالات تلقائية ولا ربط بمنصات التوصيل — النصوص جاهزة للنسخ، وأنت من يتصل ويرسل بنفسك.</footer>
+<script>
+(function(){
+  var KEY='order-confirmation-portal-v1';
+  var STATUSES=['قيد الانتظار','مؤكد','ملغي','مرتجع'];
+  var orders=[];
+
+  function $(id){return document.getElementById(id);}
+  function loadOrders(){
+    try{var raw=localStorage.getItem(KEY); orders=raw?JSON.parse(raw):[]; if(!Array.isArray(orders))orders=[];}
+    catch(e){orders=[];}
+  }
+  function saveOrders(){
+    try{localStorage.setItem(KEY,JSON.stringify(orders));}
+    catch(e){setMsg('form-msg','تعذّر الحفظ في المتصفح.');}
+  }
+  function setMsg(id,text){var el=$(id); if(el)el.textContent=text||'';}
+  function fmtMoney(v){var n=Number(v); if(!isFinite(n))return '0'; return n.toLocaleString('en-US');}
+  function normalizePhone(p){
+    var d=String(p||'').replace(/\D/g,'');
+    if(d.length===12&&d.indexOf('213')===0)d='0'+d.slice(3);
+    else if(d.length===9)d='0'+d;
+    return d;
+  }
+  function duplicateCount(phone,excludeId){
+    var n=normalizePhone(phone); if(!n)return 0;
+    var c=0;
+    orders.forEach(function(o){if(o.id!==excludeId&&normalizePhone(o.phone)===n)c++;});
+    return c;
+  }
+  function orderTotal(o){return (Number(o.price)||0)+(Number(o.fee)||0);}
+  function escapeText(s){return String(s==null?'':s);}
+
+  function updateTotalPreview(){
+    var price=Number($('f-price').value)||0;
+    var fee=Number($('f-fee').value)||0;
+    $('total-preview').textContent=fmtMoney(price+fee);
+  }
+  function checkPhoneDuplicate(){
+    var warn=$('phone-warn');
+    var phone=$('f-phone').value;
+    if(phone&&duplicateCount(phone,null)>0){
+      warn.textContent='تنبيه: رقم الهاتف هذا مسجل مسبقًا في طلب آخر. تحقق قبل الحفظ حتى لا يتكرر الطلب نفسه.';
+      warn.className='warn show';
+    }else{warn.textContent='';warn.className='warn';}
+  }
+
+  function readForm(){
+    var data={
+      name:$('f-name').value.trim(),
+      phone:$('f-phone').value.trim(),
+      wilaya:$('f-wilaya').value.trim(),
+      product:$('f-product').value.trim(),
+      size:$('f-size').value.trim(),
+      price:$('f-price').value===''?NaN:Number($('f-price').value),
+      fee:$('f-fee').value===''?0:Number($('f-fee').value),
+      method:$('f-method').value
+    };
+    if(!data.name||!data.phone||!data.wilaya||!data.product||!isFinite(data.price)||data.price<0||!isFinite(data.fee)||data.fee<0)return null;
+    return data;
+  }
+  function clearForm(){
+    ['f-name','f-phone','f-wilaya','f-product','f-size','f-price','f-fee'].forEach(function(id){$(id).value='';});
+    updateTotalPreview();
+  }
+
+  function buildConfirmText(o){
+    var lines=[];
+    lines.push('السلام عليكم '+o.name+'، معكم صاحب المتجر بخصوص طلبكم:');
+    lines.push('المنتج: '+o.product+(o.size?' (المقاس: '+o.size+')':''));
+    lines.push('السعر: '+fmtMoney(o.price)+' دج + التوصيل: '+fmtMoney(o.fee)+' دج = المجموع: '+fmtMoney(orderTotal(o))+' دج');
+    lines.push('الولاية: '+o.wilaya+' — طريقة الاستلام: '+o.method);
+    lines.push('هل تؤكدون الطلب؟ شكرًا لكم.');
+    return lines.join('\n');
+  }
+  function showConfirm(o){
+    $('confirm-text').value=buildConfirmText(o);
+    $('confirm-box').className='';
+    setMsg('copy-msg','');
+    $('confirm-box').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  function statusClass(s){
+    if(s==='مؤكد')return 'badge confirmed';
+    if(s==='ملغي')return 'badge cancelled';
+    if(s==='مرتجع')return 'badge returned';
+    return 'badge';
+  }
+
+  function renderOrders(){
+    var list=$('orders-list');
+    list.textContent='';
+    var filter=$('status-filter').value;
+    var shown=orders.filter(function(o){return filter==='الكل'||o.status===filter;});
+    $('empty-msg').style.display=shown.length?'none':'block';
+    shown.forEach(function(o){
+      var box=document.createElement('div');box.className='order';
+      var head=document.createElement('div');head.className='order-head';
+      var nameEl=document.createElement('span');nameEl.className='order-name';nameEl.textContent=o.name;
+      var badge=document.createElement('span');badge.className=statusClass(o.status);badge.textContent=o.status;
+      head.appendChild(nameEl);head.appendChild(badge);box.appendChild(head);
+
+      var d1=document.createElement('p');
+      d1.textContent='الهاتف: '+o.phone+' · الولاية: '+o.wilaya+' · المنتج: '+o.product+' · المقاس: '+(o.size||'-')+' · '+o.method;
+      box.appendChild(d1);
+      if(duplicateCount(o.phone,o.id)>0){
+        var dup=document.createElement('span');dup.className='dup-badge';dup.textContent='رقم هاتف مكرر';
+        d1.appendChild(document.createTextNode(' '));d1.appendChild(dup);
+      }
+      var d2=document.createElement('p');
+      d2.textContent='السعر: '+fmtMoney(o.price)+' دج + رسوم التوصيل: '+fmtMoney(o.fee)+' دج = المجموع: '+fmtMoney(orderTotal(o))+' دج';
+      box.appendChild(d2);
+      var d3=document.createElement('p');
+      d3.textContent='محاولات الاتصال: '+(o.attempts||0);
+      box.appendChild(d3);
+
+      var controls=document.createElement('div');controls.className='controls';
+      var field=document.createElement('div');field.className='field';
+      var lbl=document.createElement('label');lbl.textContent='حالة الطلب';
+      var sel=document.createElement('select');
+      STATUSES.forEach(function(s){
+        var opt=document.createElement('option');opt.value=s;opt.textContent=s;
+        if(s===o.status)opt.selected=true;
+        sel.appendChild(opt);
       });
+      sel.addEventListener('change',function(){
+        o.status=sel.value;saveOrders();renderAll();
+      });
+      field.appendChild(lbl);field.appendChild(sel);controls.appendChild(field);
+
+      var btnAttempt=document.createElement('button');btnAttempt.type='button';btnAttempt.className='ghost';btnAttempt.textContent='محاولة اتصال';
+      btnAttempt.addEventListener('click',function(){o.attempts=(o.attempts||0)+1;saveOrders();renderAll();});
+      controls.appendChild(btnAttempt);
+
+      var btnText=document.createElement('button');btnText.type='button';btnText.className='secondary';btnText.textContent='نص التأكيد';
+      btnText.addEventListener('click',function(){showConfirm(o);});
+      controls.appendChild(btnText);
+
+      var btnDel=document.createElement('button');btnDel.type='button';btnDel.className='danger';btnDel.textContent='حذف';
+      btnDel.addEventListener('click',function(){
+        if(window.confirm('حذف هذا الطلب نهائيًا من المتصفح؟')){
+          orders=orders.filter(function(x){return x.id!==o.id;});
+          saveOrders();renderAll();
+        }
+      });
+      controls.appendChild(btnDel);
+      box.appendChild(controls);
+      list.appendChild(box);
+    });
+  }
+
+  function renderStats(){
+    var counts={'قيد الانتظار':0,'مؤكد':0,'ملغي':0,'مرتجع':0};
+    orders.forEach(function(o){if(counts.hasOwnProperty(o.status))counts[o.status]++;});
+    $('stat-all').textContent=orders.length;
+    $('stat-pending').textContent=counts['قيد الانتظار'];
+    $('stat-confirmed').textContent=counts['مؤكد'];
+    $('stat-cancelled').textContent=counts['ملغي'];
+    $('stat-returned').textContent=counts['مرتجع'];
+    renderGroup('stats-wilaya','wilaya');
+    renderGroup('stats-product','product');
+  }
+  function renderGroup(tbodyId,key){
+    var bodyEl=$(tbodyId);bodyEl.textContent='';
+    var groups={};
+    orders.forEach(function(o){
+      var k=String(o[key]||'').trim()||'-';
+      if(!groups[k])groups[k]={total:0,confirmed:0,returned:0};
+      groups[k].total++;
+      if(o.status==='مؤكد')groups[k].confirmed++;
+      if(o.status==='مرتجع')groups[k].returned++;
+    });
+    var keys=Object.keys(groups).sort(function(a,b){return groups[b].total-groups[a].total;});
+    if(!keys.length){
+      var tr=document.createElement('tr');var td=document.createElement('td');td.colSpan=4;td.textContent='لا بيانات بعد';
+      tr.appendChild(td);bodyEl.appendChild(tr);return;
     }
-    function save(){
-      const data={habit:habitEl.value,days:state};
-      try{localStorage.setItem(KEY,JSON.stringify(data));msgEl.textContent='تم الحفظ محلياً ✓';}
-      catch(e){msgEl.textContent='تعذر الحفظ';}
-      setTimeout(()=>msgEl.textContent='',2000);
+    keys.forEach(function(k){
+      var tr=document.createElement('tr');
+      [k,String(groups[k].total),String(groups[k].confirmed),String(groups[k].returned)].forEach(function(v){
+        var td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+      });
+      bodyEl.appendChild(tr);
+    });
+  }
+  function renderAll(){renderOrders();renderStats();}
+
+  $('save-btn').addEventListener('click',function(){
+    var data=readForm();
+    if(!data){
+      setMsg('form-msg','املأ الحقول الإلزامية: الاسم والهاتف والولاية والمنتج والسعر، بأرقام صحيحة للسعر ورسوم التوصيل.');
+      return;
     }
-    function resetAll(){
-      state=[false,false,false,false,false,false,false];
-      habitEl.value='';render();
-      localStorage.removeItem(KEY);
-      msgEl.textContent='تم المسح';
-      setTimeout(()=>msgEl.textContent='',1500);
+    var isDup=duplicateCount(data.phone,null)>0;
+    var order={
+      id:String(Date.now())+'-'+Math.floor(Math.random()*1000000),
+      name:data.name,phone:data.phone,wilaya:data.wilaya,product:data.product,size:data.size,
+      price:data.price,fee:data.fee,method:data.method,
+      status:'قيد الانتظار',attempts:0,createdAt:new Date().toISOString()
+    };
+    orders.unshift(order);
+    saveOrders();
+    clearForm();
+    $('phone-warn').textContent='';$('phone-warn').className='warn';
+    renderAll();
+    setMsg('form-msg',isDup?'تم حفظ الطلب في الانتظار، مع تنبيه: رقم الهاتف مكرر في طلب آخر.':'تم حفظ الطلب في الانتظار ✓');
+    showConfirm(order);
+  });
+  $('f-price').addEventListener('input',updateTotalPreview);
+  $('f-fee').addEventListener('input',updateTotalPreview);
+  $('f-phone').addEventListener('input',checkPhoneDuplicate);
+  $('status-filter').addEventListener('change',renderOrders);
+  $('close-confirm').addEventListener('click',function(){$('confirm-box').className='hidden';});
+  $('copy-btn').addEventListener('click',function(){
+    var text=$('confirm-text').value;
+    function done(){setMsg('copy-msg','تم نسخ النص ✓ الصقه في محادثتك ثم أرسله بنفسك.');}
+    function fallback(){
+      var ta=$('confirm-text');ta.focus();ta.select();
+      try{document.execCommand('copy');done();}catch(e){setMsg('copy-msg','تعذّر النسخ التلقائي، حدّد النص وانسخه يدويًا.');}
     }
-    function load(){
-      try{
-        const raw=localStorage.getItem(KEY);
-        if(raw){const d=JSON.parse(raw);habitEl.value=d.habit||'';state=d.days||state;}
-      }catch(e){}
-      render();
-    }
-    load();
-  </script>
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    }else fallback();
+  });
+
+  loadOrders();
+  updateTotalPreview();
+  renderAll();
+})();
+</script>
 </body>
 </html>
