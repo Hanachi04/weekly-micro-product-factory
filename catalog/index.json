@@ -131,10 +131,10 @@
       "critic_verdict": null
     },
     {
-      "week": "2026-w53",
+      "week": "2026-w53-legacy",
       "title": "صفحة هبوط بسيطة",
       "description": "صفحة هبوط خفيفة وسريعة متوافقة مع الهاتف",
-      "path": "products/weekly/2026-w53",
+      "path": "products/weekly/2026-w53-legacy",
       "template": "landing-page",
       "build_method": "deterministic",
       "generated_at": "2026-09-17T18:19:27Z",
@@ -147,10 +147,10 @@
       "critic_verdict": null
     },
     {
-      "week": "2026-w52",
+      "week": "2026-w52-legacy",
       "title": "متتبع العادات الأسبوعي",
       "description": "تتبع عادة واحدة على مدار 7 أيام مع حفظ محلي بدون إنترنت",
-      "path": "products/weekly/2026-w52",
+      "path": "products/weekly/2026-w52-legacy",
       "template": "weekly-tracker",
       "build_method": "deterministic",
       "generated_at": "2026-09-17T18:11:50Z",
