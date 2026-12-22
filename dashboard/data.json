@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T06:28:09Z",
+  "generated_at": "2026-12-22T07:32:10Z",
   "version": "p2.0.1",
   "overview": {
     "signals": 14,
@@ -277,22 +277,22 @@
       "diversity_score": 73.3
     },
     {
-      "week": "2026-w53",
+      "week": "2026-w53-legacy",
       "title": "صفحة هبوط بسيطة",
       "description": "صفحة هبوط خفيفة وسريعة متوافقة مع الهاتف",
       "path": "landing-page",
       "build_method": "deterministic",
-      "href": "../products/weekly/2026-w53/",
+      "href": "../products/weekly/2026-w53-legacy/",
       "generated_at": "2026-09-17T18:19:27Z",
       "diversity_score": 62.0
     },
     {
-      "week": "2026-w52",
+      "week": "2026-w52-legacy",
       "title": "متتبع العادات الأسبوعي",
       "description": "تتبع عادة واحدة على مدار 7 أيام مع حفظ محلي بدون إنترنت",
       "path": "weekly-tracker",
       "build_method": "deterministic",
-      "href": "../products/weekly/2026-w52/",
+      "href": "../products/weekly/2026-w52-legacy/",
       "generated_at": "2026-09-17T18:11:50Z",
       "diversity_score": 81.7
     },
