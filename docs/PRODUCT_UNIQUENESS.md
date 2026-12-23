@@ -60,3 +60,15 @@ must not be a generic copy of an earlier calculator or landing page.
 - `2026-w48` was moved to `products/archive/2026-w48-legacy` because it
   collided with the active `2026-W48`. The archived product remains in Git
   history and in the archive directory; it is no longer in the active catalog.
+
+- Quality sort on 2026-12-23 (owner-approved): the active catalog was
+  reduced from 14 records to 3 — `2026-W51` (order-confirmation portal,
+  lead product), `2026-w52-legacy` (weekly habit tracker), and `2026-W50`
+  (the single retained calculator). The other 11 records were moved
+  unchanged to `products/archive/quality-sort-2026-12-23/` and removed
+  from the active catalog: four byte-identical calculator copies
+  (`2026-W49`, `2026-W48`, `2026-w54`, `2026-w38`), four identical static
+  landing-page copies (`2026-w53-legacy`, `2026-w46`, `2026-w45`,
+  `2026-w39`), the explicit test product (`2026-w55`), and two pages whose
+  promised features were not implemented (`2026-w56` task list and
+  `2026-w38-i1` Eid card) until they are rebuilt or corrected.
