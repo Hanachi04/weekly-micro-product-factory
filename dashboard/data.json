@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T07:32:10Z",
+  "generated_at": "2026-12-23T08:53:22Z",
   "version": "p2.0.1",
   "overview": {
     "signals": 14,
@@ -9,7 +9,7 @@
     "experiments": 0,
     "decisions": 0,
     "cycles": 1,
-    "products": 14
+    "products": 3
   },
   "signals": [
     {
@@ -247,46 +247,6 @@
   ],
   "products": [
     {
-      "week": "2026-w56",
-      "title": "قائمة مهامك اليومية",
-      "description": "ابدأ يومك بطاقة إيجابية مع تطبيقنا البسيط الذي يتيح لك إضافة مهامك اليومية وتحديدها كمكتملة، مع إمكانية سحب وإعادة ترتيبها لتناسب أوقاتك. كل ذلك يعمل محليًا دون الحاجة للإنترنت، مما يضمن استمرارية إنتاجيتك أينما كنت. احصل على تحفيز يومي، وحقق أهدافك خطوة بخطوة!",
-      "path": "calculator",
-      "build_method": "ai_generated",
-      "href": "../products/weekly/2026-w56/",
-      "generated_at": "2026-09-17T19:05:05Z",
-      "diversity_score": 67.1
-    },
-    {
-      "week": "2026-w55",
-      "title": "منتج تجريبي",
-      "description": "وصف قصير للمنتج التجريبي",
-      "path": "calculator",
-      "build_method": "ai_generated",
-      "href": "../products/weekly/2026-w55/",
-      "generated_at": "2026-09-17T19:02:38Z",
-      "diversity_score": 72.0
-    },
-    {
-      "week": "2026-w54",
-      "title": "حاسبة بسيطة",
-      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
-      "path": "calculator",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-w54/",
-      "generated_at": "2026-09-17T18:40:18Z",
-      "diversity_score": 73.3
-    },
-    {
-      "week": "2026-w53-legacy",
-      "title": "صفحة هبوط بسيطة",
-      "description": "صفحة هبوط خفيفة وسريعة متوافقة مع الهاتف",
-      "path": "landing-page",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-w53-legacy/",
-      "generated_at": "2026-09-17T18:19:27Z",
-      "diversity_score": 62.0
-    },
-    {
       "week": "2026-w52-legacy",
       "title": "متتبع العادات الأسبوعي",
       "description": "تتبع عادة واحدة على مدار 7 أيام مع حفظ محلي بدون إنترنت",
@@ -295,56 +255,6 @@
       "href": "../products/weekly/2026-w52-legacy/",
       "generated_at": "2026-09-17T18:11:50Z",
       "diversity_score": 81.7
-    },
-    {
-      "week": "2026-w46",
-      "title": "صفحة هبوط بسيطة",
-      "description": "صفحة هبوط خفيفة وسريعة متوافقة مع الهاتف",
-      "path": "landing-page",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-w46/",
-      "generated_at": "2026-09-17T16:39:15Z",
-      "diversity_score": null
-    },
-    {
-      "week": "2026-w45",
-      "title": "صفحة هبوط بسيطة",
-      "description": "صفحة هبوط خفيفة وسريعة متوافقة مع الهاتف",
-      "path": "landing-page",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-w45/",
-      "generated_at": "2026-09-17T16:37:31Z",
-      "diversity_score": null
-    },
-    {
-      "week": "2026-w39",
-      "title": "صفحة هبوط بسيطة",
-      "description": "صفحة هبوط خفيفة وسريعة متوافقة مع الهاتف",
-      "path": "landing-page",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-w39/",
-      "generated_at": "2026-09-17T14:17:08Z",
-      "diversity_score": null
-    },
-    {
-      "week": "2026-w38-i1",
-      "title": "بطاقة تهنئة عيد الفطر",
-      "description": "بطاقة تهنئة فطرية فاخرة، تتيح لك كتابة اسم المستلم ورسالة دافئة، مع تصميم احتفالي يشرق بألوان الفرح. تُعرض على ورق فخم مع زخارف دقيقة، وتتحكم فيها لوحة تحكم طافية تُبقي التصميم مركزاً. تُزامن النصوص لحظياً، ويمكنك حفظ البطاقة كصورة أو نسخها دون الحاجة للإنترنت. تجربة شخصية ومبهجة تُقدّم أجواءً من الألفة والبهجة.",
-      "path": "landing-page",
-      "build_method": "ai_generated",
-      "href": "../products/weekly/2026-w38-i1/",
-      "generated_at": "2026-09-17T16:08:19Z",
-      "diversity_score": null
-    },
-    {
-      "week": "2026-w38",
-      "title": "حاسبة بسيطة",
-      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
-      "path": "calculator",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-w38/",
-      "generated_at": "2026-09-17T14:19:22Z",
-      "diversity_score": null
     },
     {
       "week": "2026-W51",
@@ -365,26 +275,6 @@
       "href": "../products/weekly/2026-W50/",
       "generated_at": "2026-12-07T22:29:06Z",
       "diversity_score": 47.2
-    },
-    {
-      "week": "2026-W49",
-      "title": "حاسبة بسيطة",
-      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
-      "path": "calculator",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-W49/",
-      "generated_at": "2026-11-30T22:02:31Z",
-      "diversity_score": 54.3
-    },
-    {
-      "week": "2026-W48",
-      "title": "حاسبة بسيطة",
-      "description": "حاسبة أساسية للعمليات الأربع تعمل بدون إنترنت",
-      "path": "calculator",
-      "build_method": "deterministic",
-      "href": "../products/weekly/2026-W48/",
-      "generated_at": "2026-11-23T20:53:08Z",
-      "diversity_score": 62.1
     }
   ],
   "actions": {
