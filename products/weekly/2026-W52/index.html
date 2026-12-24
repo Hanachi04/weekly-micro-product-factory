@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كاشف الوظائف الشبحية</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f5;color:#1a202c;min-height:100vh;padding:1rem}
+header{max-width:900px;margin:0 auto 1rem;background:#134e4a;color:#fff;border-radius:14px;padding:1.1rem 1.25rem}
+header h1{font-size:1.4rem}
+header .desc{font-size:.9rem;line-height:1.7;color:#ccfbf1;margin-top:.4rem}
+.wrap{max-width:900px;margin:0 auto}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:1.1rem;margin-bottom:1rem}
+.card h2{font-size:1.05rem;color:#134e4a;margin-bottom:.9rem;border-bottom:2px solid #0d9488;padding-bottom:.45rem}
+label{display:block;font-size:.85rem;color:#4a5568;margin-bottom:.3rem;font-weight:600}
+textarea,select,input[type=number]{width:100%;padding:.55rem .7rem;border:1px solid #cbd5e1;border-radius:9px;font-size:1rem;margin-bottom:.9rem;background:#fff;color:#1a202c;direction:rtl}
+textarea{resize:vertical;line-height:1.6;min-height:150px}
+button{border:none;border-radius:9px;padding:.55rem 1rem;font-size:.92rem;font-weight:700;cursor:pointer;background:#134e4a;color:#fff}
+button:hover{opacity:.88}
+button.secondary{background:#0d9488}
+button.ghost{background:#edf2f7;color:#1a202c}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem;margin-bottom:.9rem}
+.note{font-size:.85rem;line-height:1.7;color:#4a5568;margin-bottom:.8rem}
+#result{display:none}
+#result.show{display:block}
+.verdict{font-size:1.25rem;font-weight:800;border-radius:12px;padding:.9rem 1rem;margin-bottom:.8rem;line-height:1.6}
+.verdict.apply{background:#dcfce7;color:#14532d}
+.verdict.caution{background:#fef9c3;color:#713f12}
+.verdict.ask{background:#ffedd5;color:#7c2d12}
+.verdict.skip{background:#fee2e2;color:#7f1d1d}
+.sig{list-style:none;margin:.4rem 0 .8rem}
+.sig li{font-size:.9rem;line-height:1.7;padding:.35rem .6rem;border-bottom:1px solid #edf2f7}
+.sig .risk{color:#b91c1c;font-weight:700}
+.sig .pos{color:#15803d;font-weight:700}
+.sig .info{color:#718096;font-weight:700}
+.q{margin-bottom:.7rem}
+.q p{font-size:.92rem;line-height:1.7;margin-bottom:.35rem}
+.msg{min-height:1.4em;font-size:.88rem;margin-top:.5rem;color:#0d9488;line-height:1.6}
+footer{max-width:900px;margin:0 auto;font-size:.8rem;color:#718096;line-height:1.7;text-align:center;padding-bottom:1rem}
+a{color:#0f766e}
+</style>
+</head>
+<body>
+<header>
+<h1>كاشف الوظائف الشبحية</h1>
+<p class="desc">لا تقدّم بعد — تحقق أولًا. الصق نص إعلان الوظيفة وأجب عن الأسئلة القصيرة، وستحصل على فرز شفاف يساعدك على القرار: قدّم الآن، قدّم مع حذر، اسأل مسؤول التوظيف أولًا، أو تخطَّ الأرجح أنه شبحي.</p>
+</header>
+<div class="wrap">
+<div class="card">
+<h2>١) نص إعلان الوظيفة</h2>
+<label for="ad-text">الصق هنا نص الإعلان كاملًا كما ظهر لك</label>
+<textarea id="ad-text" placeholder="الصق نص الإعلان هنا..."></textarea>
+<div class="btn-row">
+<button type="button" class="ghost" id="ex-active">مثال: إعلان نشط واضح</button>
+<button type="button" class="ghost" id="ex-old">مثال: إعلان قديم بلا راتب</button>
+<button type="button" class="ghost" id="ex-amb">مثال: إعلان غامض</button>
+</div>
+<p class="note">كل التحليل يحدث داخل متصفحك فقط: لا يُرفع النص إلى أي خادم، ولا حساب، ولا تتبّع.</p>
+</div>
+<div class="card">
+<h2>٢) أسئلة سريعة عن الإعلان</h2>
+<label for="q-age">عمر الإعلان</label>
+<select id="q-age">
+<option value="unknown">لا أعرف</option>
+<option value="fresh">أقل من أسبوع</option>
+<option value="recent">أسبوع إلى أسبوعين</option>
+<option value="month">حوالي شهر</option>
+<option value="old">أكثر من شهر</option>
+<option value="ancient">أكثر من ثلاثة أشهر</option>
+</select>
+<label for="q-salary">هل الراتب أو نطاقه معلن بوضوح؟</label>
+<select id="q-salary">
+<option value="unclear">غير واضح أو يُحدد لاحقًا</option>
+<option value="yes">نعم، معلن</option>
+<option value="no">لا، غير مذكور</option>
+</select>
+<label for="q-official">هل للشركة صفحة وظائف رسمية على موقعها؟</label>
+<select id="q-official">
+<option value="unknown">لا أعرف</option>
+<option value="yes">نعم</option>
+<option value="no">لا توجد أو لم أجدها</option>
+</select>
+<label for="q-reposted">هل لاحظت إعادة نشر هذا الإعلان نفسه أكثر من مرة؟</label>
+<select id="q-reposted">
+<option value="unknown">لا أعرف</option>
+<option value="yes">نعم، أعيد نشره</option>
+<option value="no">لا، أول مرة أراه</option>
+</select>
+<label for="q-recruiter">هل تعرف اسم أو دور مسؤول التوظيف أو المدير المباشر؟</label>
+<select id="q-recruiter">
+<option value="unknown">لا أعرف</option>
+<option value="yes">نعم، معروف</option>
+<option value="no">لا يعرف أحد</option>
+</select>
+<label for="q-minutes">كم دقيقة تستغرق عادة في تقديم واحد؟ (اختياري، لتقدير الوقت الذي قد توفره)</label>
+<input type="number" id="q-minutes" min="0" max="600" step="5" placeholder="مثال: 45">
+<button type="button" id="analyze-btn">حلّل الإعلان</button>
+<button type="button" class="secondary" id="reset-btn">مسح وبدء من جديد</button>
+<div class="msg" id="msg"></div>
+</div>
+<div class="card" id="result">
+<h2>النتيجة والأسباب</h2>
+<div class="verdict" id="verdict"></div>
+<p class="note" id="score-line"></p>
+<ul class="sig" id="signals"></ul>
+<p class="note" id="time-line"></p>
+</div>
+<div class="card">
+<h2>٣) أسئلة جاهزة لمسؤول التوظيف قبل التقديم</h2>
+<div class="q"><p>هل هذا المنصب مموّل ومعتمد حاليًا لشغل فوري، أم أنكم تجمعون سيرًا ذاتية لمنصب مستقبلي ضمن قاعدة مرشحين؟</p><button type="button" class="ghost copy-btn" data-q="0">نسخ السؤال</button></div>
+<div class="q"><p>ما الجدول الزمني المتوقع للتعيين، ومتى سيُغلق باب الطلبات؟</p><button type="button" class="ghost copy-btn" data-q="1">نسخ السؤال</button></div>
+<div class="q"><p>من المدير المباشر لهذا المنصب، وهل شغله أحد من قبل؟</p><button type="button" class="ghost copy-btn" data-q="2">نسخ السؤال</button></div>
+<div class="msg" id="copy-msg"></div>
+</div>
+<div class="card">
+<h2>حدود الأداة بوضوح</h2>
+<p class="note">هذه الأداة فرز أولي شفاف يساعدك على قرار استثمار وقتك، وهي لا تستطيع الجزم أن إعلانًا ما شبحي. الإعلانات الجيدة قد تُرفض فيها نقاط بسبب نقص معلومات في النص المنسوخ. لا نعد بزيادة عروض العمل؛ الوعد القابل للاختبار أضيق: تقديمات أقل عشوائية وأسباب واضحة للتخطي أو السؤال أولًا.</p>
+<p class="note">خلفية المشكلة موثقة: في مسح Checkr لعام 2025 شمل 3000 باحث عن عمل في الولايات المتحدة، قال 66% إنهم تقدّموا لوظائف بدت مفتوحة لكنها تبيّنت غير نشطة، وفق تقرير Checkr عن انقطاع التوظيف (checkr.com، فبراير 2025). ووصفت BBC الوظائف الشبحية بأنها مضيعة كبيرة لوقت الباحثين، وفق مقال BBC عن الوظائف الشبحية (bbc.com/worklife، مارس 2024).</p>
+</div>
+</div>
+<footer>كاشف الوظائف الشبحية — منتج W52 ضمن مصنع المنتجات الأسبوعية. يعمل محليًا بالكامل داخل متصفحك.</footer>
+<script id="ghost-core">
+function analyzeGhost(text, answers) {
+  answers = answers || {};
+  var t = String(text || '');
+  var low = t.toLowerCase();
+  var signals = [];
+  var score = 0;
+  var forceSkip = false;
+  function add(kind, points, label) {
+    signals.push({kind: kind, points: points, label: label});
+    score += points;
+  }
+  function has(re) { return re.test(t) || re.test(low); }
+  var clean = t.replace(/لا يوجد ذكر[^.]*\.?/g, ' ').replace(/دون ذكر[^.]*\.?/g, ' ');
+  var cleanLow = clean.toLowerCase();
+  function hasClean(re) { return re.test(clean) || re.test(cleanLow); }
+
+  if (!has(/(salary|compensation|pay range|\$\s?\d|€\s?\d|£\s?\d|\d\s?(usd|eur|gbp|dzd)|راتب|أجر|مرتب|شهري|سنوي|دج\b|دولار|يورو)/i)) {
+    add('risk', 1, 'لا يوجد ذكر للراتب أو نطاقه في نص الإعلان');
+  }
+  if (has(/pipeline|always open|talent pool|future roles|بناء قاعدة|قاعدة مرشحين|مرشحين مستقبلي|وظائف مستقبلية|فرص مستقبلية|نبحث دائمًا عن|duration|pool of candidates/i)) {
+    add('risk', 2, 'عبارات توحي بتجميع مرشحين لوظائف مستقبلية (pipeline) بدل منصب مموّل الآن');
+  }
+  if (has(/بطاقة وطنية|رقم بطاقة|جواز سفر|رقم جواز|تاريخ الميلاد|رقم الحساب البنكي|كلمة المرور|national id|passport number|date of birth|bank account/i)) {
+    add('risk', 3, 'يطلب بيانات حساسة (هوية أو جواز أو حساب بنكي) في مرحلة التقديم الأولى');
+    forceSkip = true;
+  }
+  var buzz = 0;
+  var buzzWords = ['بيئة ديناميكية', 'فريق رائع', 'فرصة لا تتكرر', 'فرصة ذهبية', 'كن جزءًا من', 'لا تفوّت الفرصة', 'شغوف', 'dynamic environment', 'fast-paced', 'rockstar', 'ninja', 'limited spots', 'act fast'];
+  for (var i = 0; i < buzzWords.length; i++) {
+    if (low.indexOf(buzzWords[i].toLowerCase()) !== -1) { buzz++; }
+  }
+  if (buzz >= 2) {
+    add('risk', 1, 'عبارات تسويقية عامة كثيرة مقابل تفاصيل محددة قليلة');
+  }
+  if (hasClean(/مسؤولياتك|مهامك|ستعمل على|التقنيات|الأدوات|responsibilities|you will|tech stack/i)) {
+    add('pos', -1, 'يذكر مهام أو تقنيات محددة');
+  }
+  if (hasClean(/خطوات التوظيف|جدول زمني|مراحل التوظيف|hiring process|interview process|timeline/i)) {
+    add('pos', -1, 'يصف خطوات توظيف أو جدولًا زمنيًا واضحًا');
+  }
+  var junior = has(/مبتدئ|حديث التخرج|junior|entry.level|entry level/i);
+  var senior = has(/خبير|senior|lead\b|قيادي|5 سنوات|خمس سنوات|5\+ years|5 years/i);
+  if (junior && senior) {
+    add('risk', 1, 'متطلبات خبرة متناقضة الظاهر (مبتدئ وخبير في آن واحد)');
+  }
+  if (!hasClean(/المدير المباشر|مدير الفريق|reports to|direct manager|ضمن فريق|فريق المدفوعات|فريق المنتج/i)) {
+    add('risk', 1, 'لا يذكر المدير المباشر أو الفريق بوضوح');
+  }
+  if (t.trim().length > 0 && t.trim().length < 250) {
+    add('risk', 1, 'نص الإعلان قصير جدًا مقارنة بتقديم جاد');
+  }
+
+  var age = answers.age || 'unknown';
+  if (age === 'month') { add('risk', 1, 'عمر الإعلان حوالي شهر'); }
+  else if (age === 'old') { add('risk', 2, 'عمر الإعلان أكثر من شهر'); }
+  else if (age === 'ancient') { add('risk', 3, 'عمر الإعلان أكثر من ثلاثة أشهر'); }
+  else if (age === 'unknown') { add('info', 0, 'عمر الإعلان غير معروف — النتيجة تقريبية'); }
+
+  if (answers.salaryShown === 'no') { add('risk', 1, 'أجبت أن الراتب غير معلن'); }
+  else if (answers.salaryShown === 'unclear') { add('info', 0, 'الراتب غير واضح أو يُحدد لاحقًا'); }
+
+  if (answers.officialPage === 'yes') { add('pos', -1, 'للشركة صفحة وظائف رسمية تثبت الإعلان'); }
+  else if (answers.officialPage === 'no') { add('risk', 1, 'لا توجد صفحة وظائف رسمية أو لم تجدها'); }
+
+  if (answers.reposted === 'yes') { add('risk', 2, 'لاحظت إعادة نشر الإعلان نفسه'); }
+
+  if (answers.recruiterKnown === 'yes') { add('pos', -1, 'مسؤول التوظيف أو المدير المباشر معروف'); }
+  else if (answers.recruiterKnown === 'no') { add('risk', 1, 'لا يُعرف مسؤول التوظيف ولا المدير المباشر'); }
+
+  var clamped = Math.max(0, score);
+  var outcome = 'apply';
+  if (forceSkip || clamped >= 6) { outcome = 'skip'; }
+  else if (clamped >= 4) { outcome = 'ask'; }
+  else if (clamped >= 2) { outcome = 'caution'; }
+  else { outcome = 'apply'; }
+
+  return {score: clamped, rawScore: score, outcome: outcome, forceSkip: forceSkip, signals: signals};
+}
+</script>
+<script>
+var OUTCOMES = {
+  apply: {cls: 'apply', text: 'قدّم الآن — الإشارات في الغالب إيجابية، مع بقاء الحكم النهائي بيدك.'},
+  caution: {cls: 'caution', text: 'قدّم مع حذر — توجد إشارات ضعف تستحق الانتباه أثناء التقديم.'},
+  ask: {cls: 'ask', text: 'اسأل مسؤول التوظيف أولًا — قبل أن تستثمر ساعات في التقديم.'},
+  skip: {cls: 'skip', text: 'تخطَّ الأرجح أنه شبحي أو غير نشط — الأسباب بالأسفل.'}
+};
+var QUESTIONS = [
+  'هل هذا المنصب مموّل ومعتمد حاليًا لشغل فوري، أم أنكم تجمعون سيرًا ذاتية لمنصب مستقبلي ضمن قاعدة مرشحين؟',
+  'ما الجدول الزمني المتوقع للتعيين، ومتى سيُغلق باب الطلبات؟',
+  'من المدير المباشر لهذا المنصب، وهل شغله أحد من قبل؟'
+];
+var EXAMPLES = {
+  active: {
+    text: 'تعلن شركة بيانات عن حاجة لمهندس برمجيات خلفي (Backend) ضمن فريق المدفوعات، وسيكون المدير المباشر هو مدير الفريق التقني. مسؤولياتك: بناء واجهات API لمعالجة الطلبات، ومراجعة قواعد البيانات، والعمل مع فريق المنتج أسبوعيًا. التقنيات: Node.js وPostgreSQL. الراتب: 90000 دولار سنويًا إضافة إلى التأمين الصحي. خطوات التوظيف: مكالمة تعريف، مقابلة تقنية، ثم عرض خلال أسبوعين من المقابلة الأخيرة. منشور قبل ثلاثة أيام على صفحة الشركة الرسمية.',
+    age: 'fresh', salaryShown: 'yes', officialPage: 'yes', reposted: 'no', recruiterKnown: 'yes'
+  },
+  old: {
+    text: 'نبحث دائمًا عن مرشحين ممتازين للانضمام إلى فريقنا الرائع. هذه فرصة لا تتكرر لبناء قاعدة مرشحين لوظائف مستقبلية في مجالات مختلفة. لا تفوّت الفرصة وكن جزءًا من بيئة ديناميكية شغوفة. أرسل سيرتك فقط دون أي تفاصيل عن الراتب أو الفريق أو المهام المحددة.',
+    age: 'ancient', salaryShown: 'no', officialPage: 'unknown', reposted: 'yes', recruiterKnown: 'no'
+  },
+  amb: {
+    text: 'مطلوب مسوّق محتوى للعمل عن بُعد. يذكر الإعلان راتبًا شهريًا يُحدد بعد المقابلة، ومهام عامة في كتابة المنشورات وإدارة الحسابات ونشر المحتوى أسبوعيًا. المنشور قبل شهر تقريبًا على منصة توظيف. لا يوجد ذكر للفريق أو المدير المباشر أو خطوات التوظيف أو مواعيد المقابلات.',
+    age: 'month', salaryShown: 'unclear', officialPage: 'no', reposted: 'unknown', recruiterKnown: 'unknown'
+  }
+};
+function $(id) { return document.getElementById(id); }
+function setMsg(el, text) { el.textContent = text; }
+function readAnswers() {
+  return {
+    age: $('q-age').value,
+    salaryShown: $('q-salary').value,
+    officialPage: $('q-official').value,
+    reposted: $('q-reposted').value,
+    recruiterKnown: $('q-recruiter').value
+  };
+}
+function applyExample(key) {
+  var ex = EXAMPLES[key];
+  if (!ex) { return; }
+  $('ad-text').value = ex.text;
+  $('q-age').value = ex.age;
+  $('q-salary').value = ex.salaryShown;
+  $('q-official').value = ex.officialPage;
+  $('q-reposted').value = ex.reposted;
+  $('q-recruiter').value = ex.recruiterKnown;
+  setMsg($('msg'), 'تم تحميل المثال. اضغط «حلّل الإعلان» لرؤية النتيجة والأسباب.');
+  $('result').className = 'card';
+}
+$('ex-active').addEventListener('click', function () { applyExample('active'); });
+$('ex-old').addEventListener('click', function () { applyExample('old'); });
+$('ex-amb').addEventListener('click', function () { applyExample('amb'); });
+$('analyze-btn').addEventListener('click', function () {
+  var text = $('ad-text').value;
+  var msg = $('msg');
+  if (!text || !text.trim()) {
+    setMsg(msg, 'الصق نص الإعلان أولًا، أو جرّب أحد الأمثلة الجاهزة أعلاه.');
+    return;
+  }
+  var r = analyzeGhost(text, readAnswers());
+  var o = OUTCOMES[r.outcome];
+  var verdict = $('verdict');
+  verdict.className = 'verdict ' + o.cls;
+  verdict.textContent = o.text + (r.forceSkip ? ' (يوجد سبب قوي للتخطي بغض النظر عن النقاط)' : '');
+  $('score-line').textContent = 'مؤشر الخطر: ' + r.score + ' نقطة. هذا فرز أولي شفاف وليس إثباتًا أن الإعلان شبحي.';
+  var ul = $('signals');
+  ul.textContent = '';
+  for (var i = 0; i < r.signals.length; i++) {
+    var s = r.signals[i];
+    var li = document.createElement('li');
+    var tag = document.createElement('span');
+    tag.className = s.kind === 'risk' ? 'risk' : (s.kind === 'pos' ? 'pos' : 'info');
+    tag.textContent = s.kind === 'risk' ? ('خطر +' + s.points + ' — ') : (s.kind === 'pos' ? ('إشارة إيجابية ' + s.points + ' — ') : 'معلومة — ');
+    li.appendChild(tag);
+    li.appendChild(document.createTextNode(s.label));
+    ul.appendChild(li);
+  }
+  var minutes = parseInt($('q-minutes').value, 10);
+  var timeLine = $('time-line');
+  if ((r.outcome === 'skip' || r.outcome === 'ask') && minutes > 0) {
+    timeLine.textContent = 'بتقديرك أنت: تخطي هذا التقديم قد يوفر نحو ' + minutes + ' دقيقة كانت ستُستثمر في تقديم أرجح أنه لن يصل إلى توظيف. هذا تقدير زمني فقط، لا وعد بنتيجة.';
+  } else {
+    timeLine.textContent = '';
+  }
+  $('result').className = 'card show';
+  setMsg(msg, '');
+  $('result').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+$('reset-btn').addEventListener('click', function () {
+  $('ad-text').value = '';
+  $('q-age').value = 'unknown';
+  $('q-salary').value = 'unclear';
+  $('q-official').value = 'unknown';
+  $('q-reposted').value = 'unknown';
+  $('q-recruiter').value = 'unknown';
+  $('q-minutes').value = '';
+  $('result').className = 'card';
+  $('verdict').textContent = '';
+  $('signals').textContent = '';
+  $('score-line').textContent = '';
+  $('time-line').textContent = '';
+  setMsg($('msg'), 'تم المسح. الصق إعلانًا جديدًا للبدء.');
+});
+function copyText(value, done) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value).then(function () { done(true); }, function () { fallback(); });
+  } else {
+    fallback();
+  }
+}
+var copyBtns = document.querySelectorAll('.copy-btn');
+for (var b = 0; b < copyBtns.length; b++) {
+  copyBtns[b].addEventListener('click', function (ev) {
+    var idx = parseInt(ev.currentTarget.getAttribute('data-q'), 10);
+    copyText(QUESTIONS[idx] || '', function (ok) {
+      setMsg($('copy-msg'), ok ? 'تم نسخ السؤال. الصقه في رسالتك لمسؤول التوظيف.' : 'تعذّر النسخ التلقائي. انسخ نص السؤال يدويًا من الأعلى.');
+    });
+  });
+}
+</script>
+</body>
+</html>
