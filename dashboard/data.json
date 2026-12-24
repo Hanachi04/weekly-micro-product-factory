@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T08:53:22Z",
+  "generated_at": "2026-12-24T12:33:05Z",
   "version": "p2.0.1",
   "overview": {
     "signals": 14,
@@ -9,7 +9,7 @@
     "experiments": 0,
     "decisions": 0,
     "cycles": 1,
-    "products": 3
+    "products": 4
   },
   "signals": [
     {
@@ -255,6 +255,16 @@
       "href": "../products/weekly/2026-w52-legacy/",
       "generated_at": "2026-09-17T18:11:50Z",
       "diversity_score": 81.7
+    },
+    {
+      "week": "2026-W52",
+      "title": "كاشف الوظائف الشبحية",
+      "description": "أداة عربية محلية تفرز إعلانات الوظائف قبل التقديم: الصق نص الإعلان وأجب عن أسئلة قصيرة عن عمره والراتب وإعادة النشر، فتحصل على تصنيف شفاف بالأسباب (قدّم الآن، مع حذر، اسأل مسؤول التوظيف أولًا، أو تخطَّ الأرجح أنه شبحي) مع أسئلة جاهزة لمسؤول التوظيف وتقدير اختياري للوقت الذي قد توفره. كل شيء داخل متصفحك بلا رفع ولا حساب ولا خادم.",
+      "path": "ghost-job-checker",
+      "build_method": "deterministic",
+      "href": "../products/weekly/2026-W52/",
+      "generated_at": "2026-12-24T12:32:52Z",
+      "diversity_score": null
     },
     {
       "week": "2026-W51",
