@@ -127,5 +127,6 @@ catalog/          فهرس تراكمي
 
 - الإصدار الحالي: انظر ملف [`VERSION`](./VERSION) (Semantic Versioning)
 - [دليل الوكلاء AGENTS_API](./docs/AGENTS_API.md)
+- [تكييف وكلاء Agency Agents](./docs/agency-agents/ADAPTATION.md) — 12 دورًا مختارًا مربوطة بمهام المصنع وحدودها
 - [اختبارات](./tests/) — `pip install -r requirements-dev.txt && pytest`
 - صفحة الهبوط: [`index.html`](./index.html)
