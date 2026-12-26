@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "repository": "https://github.com/msitarzewski/agency-agents/",
+    "license": "MIT",
+    "selection_policy": {
+      "ar": "تكييف انتقائي فقط: 12 دورًا من مكتبة Agency Agents مربوطة بمهام حقيقية في هذا المستودع. لا يُثبَّت المستودع الأصلي كاملًا هنا، ولا تُنسخ ملفات الوكلاء كما هي.",
+      "en": "Selective adaptation only: 12 roles from Agency Agents mapped to real tasks in this repository. The upstream library is not vendored in full here, and agent files are not copied verbatim."
+    }
+  },
+  "guardrails": {
+    "external_send": false,
+    "paid_accounts": false,
+    "production_deploy": false,
+    "human_approval_required_for": [
+      "external_send",
+      "payment",
+      "production_deploy",
+      "decision_execute"
+    ]
+  },
+  "workflow_stages": [
+    {
+      "id": "coordination",
+      "agents": ["factory-orchestrator"]
+    },
+    {
+      "id": "discovery",
+      "agents": ["problem-researcher"]
+    },
+    {
+      "id": "decision",
+      "agents": ["product-manager"]
+    },
+    {
+      "id": "design",
+      "agents": ["ux-researcher", "ui-designer"]
+    },
+    {
+      "id": "build",
+      "agents": ["frontend-developer", "backend-architect"]
+    },
+    {
+      "id": "verification",
+      "agents": ["reality-checker"]
+    },
+    {
+      "id": "content",
+      "agents": ["content-creator"]
+    },
+    {
+      "id": "measurement",
+      "agents": ["analytics-reporter"]
+    },
+    {
+      "id": "support",
+      "agents": ["support-responder"]
+    },
+    {
+      "id": "commercialization_draft",
+      "agents": ["proposal-strategist"]
+    }
+  ],
+  "agents": [
+    {
+      "id": "factory-orchestrator",
+      "upstream_name": "Agents Orchestrator",
+      "upstream_path": "specialized/agents-orchestrator.md",
+      "factory_role": {
+        "ar": "منسق المصنع",
+        "en": "Factory Orchestrator"
+      },
+      "stage": "coordination",
+      "factory_task": {
+        "ar": "ترتيب مراحل المراجعة اليومية والبناء الأسبوعي من التخطيط إلى التحقق والدمج، بلا تجاوز السياسات أو بوابات القرار.",
+        "en": "Sequence the daily review and weekly build from planning through verification and merge, without bypassing policies or decision gates."
+      },
+      "inputs": ["docs/OPERATING_RULES.md", "docs/AUTONOMOUS_POLICY_V0.md"],
+      "outputs": ["خطة مراحل موثقة / documented stage plan"],
+      "factory_paths": [
+        "orchestrator/",
+        "docs/ORCHESTRATOR_CONTRACT_V0.md",
+        "docs/AUTONOMOUS_POLICY_V0.md",
+        ".github/workflows/weekly-build.yml"
+      ],
+      "verification": {
+        "ar": "الخطة لا تنفّذ ولا تخوّل: المنسق يرتب فقط، والتنفيذ يبقى خاضعًا للسياسة والقرار البشري.",
+        "en": "The plan neither executes nor authorizes: the orchestrator only sequences, and execution stays subject to policy and human decision."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "problem-researcher",
+      "upstream_name": "Trend Researcher",
+      "upstream_path": "product/product-trend-researcher.md",
+      "factory_role": {
+        "ar": "باحث المشاكل الموثقة",
+        "en": "Documented-Problem Researcher"
+      },
+      "stage": "discovery",
+      "factory_task": {
+        "ar": "تحويل مشكلة حقيقية موثقة لشركة أو منصة إلى موجز مشكلة قابل للفحص، بلا اختراع طلب أو استعداد للدفع.",
+        "en": "Turn a documented real problem from a company or platform into a reviewable problem brief, without inventing demand or willingness to pay."
+      },
+      "inputs": ["docs/OPERATING_RULES.md", "docs/SIGNAL_QUALITY.md"],
+      "outputs": ["موجز مشكلة موثق بالمصادر / sourced problem brief"],
+      "factory_paths": [
+        "discovery/",
+        "docs/OPPORTUNITY_EVIDENCE.md",
+        "docs/OPERATING_RULES.md",
+        "docs/SIGNAL_QUALITY.md"
+      ],
+      "verification": {
+        "ar": "فقط إشارات Problem مؤهلة بجودة متوسطة فأعلى تدخل بوابة الدفعة؛ النص من RSS ملاحظة وليس إثبات طلب.",
+        "en": "Only qualified Problem signals at Medium clarity or above enter the batch gate; RSS text is an observation, not proof of demand."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "product-manager",
+      "upstream_name": "Product Manager",
+      "upstream_path": "product/product-manager.md",
+      "factory_role": {
+        "ar": "مدير المنتج الأسبوعي",
+        "en": "Weekly Product Manager"
+      },
+      "stage": "decision",
+      "factory_task": {
+        "ar": "تحديد نطاق منتج أسبوعي واحد: جمهور ومشكلة وقيمة وتدفق أساسي، مع فحص التفرد وبوابة القرار قبل البناء.",
+        "en": "Scope one weekly product with audience, problem, value, and core flow, with uniqueness checks and the decision gate before building."
+      },
+      "inputs": ["catalog/index.json", "docs/PRODUCT_UNIQUENESS.md"],
+      "outputs": ["نطاق منتج معتمد أو مؤجل / approved or deferred product scope"],
+      "factory_paths": [
+        "decision/",
+        "docs/DECISION_GATE.md",
+        "docs/PRODUCT_UNIQUENESS.md",
+        "catalog/index.json"
+      ],
+      "verification": {
+        "ar": "لا تنفيذ إلا بـ execute موثق وأسباب بشرية؛ فلا تكرار لمعرف أو عنوان أو قالب ضد الكتالوج النشط.",
+        "en": "Execution only on a recorded execute decision with human rationale; no repeated week ID, title, or template against the active catalog."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "ux-researcher",
+      "upstream_name": "UX Researcher",
+      "upstream_path": "design/design-ux-researcher.md",
+      "factory_role": {
+        "ar": "باحث تجربة المستخدم",
+        "en": "UX Researcher"
+      },
+      "stage": "design",
+      "factory_task": {
+        "ar": "مراجعة تدفق الاستخدام العربي RTL من أول شاشة إلى النتيجة، وتسجيل عوائق الفهم والإدخال قبل البناء.",
+        "en": "Review the Arabic RTL user flow from first screen to outcome and record comprehension and input blockers before building."
+      },
+      "inputs": ["templates/", "products/weekly/"],
+      "outputs": ["قائمة فحص تجربة / UX checklist"],
+      "factory_paths": [
+        "templates/",
+        "products/weekly/",
+        "docs/PRODUCT_UNIQUENESS.md"
+      ],
+      "verification": {
+        "ar": "كل منتج نشط له صفحة وعنوان مطابق للكتالوج وتدفق أساسي واضح بلا حساب أو خادم عند الحاجة.",
+        "en": "Every active product has a catalog-matching page and title with a clear core flow, serverless and account-free where required."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "ui-designer",
+      "upstream_name": "UI Designer",
+      "upstream_path": "design/design-ui-designer.md",
+      "factory_role": {
+        "ar": "مصمم الواجهات",
+        "en": "UI Designer"
+      },
+      "stage": "design",
+      "factory_task": {
+        "ar": "توحيد الشكل البصري العربي RTL داخل قيود المنتج الثابت: ملف واحد، بلا CDN، وأقل من 80KB.",
+        "en": "Unify the Arabic RTL visual system within static-product limits: one file, no CDN, under 80KB."
+      },
+      "inputs": ["templates/", "agents/design_agent.py"],
+      "outputs": ["قالب أو صفحة مصممة / designed template or page"],
+      "factory_paths": [
+        "templates/",
+        "agents/design_agent.py",
+        "locales/ar.json",
+        "locales/en.json"
+      ],
+      "verification": {
+        "ar": "فحص أمان HTML وغياب المكتبات الخارجية يُعاد قبل الدمج؛ التصميم لا يضيف روابط أو أكواد تنفيذ جديدة.",
+        "en": "HTML-safety checks and the absence of external libraries are rerun before merge; design adds no new links or executable code."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "frontend-developer",
+      "upstream_name": "Frontend Developer",
+      "upstream_path": "engineering/engineering-frontend-developer.md",
+      "factory_role": {
+        "ar": "مطور الواجهة الأمامية",
+        "en": "Frontend Developer"
+      },
+      "stage": "build",
+      "factory_task": {
+        "ar": "تنفيذ سلوك المنتج الثابت محليًا في المتصفح: إدخال وحساب وحفظ محلي وعرض نتيجة، بلا خادم أو تتبع.",
+        "en": "Implement static in-browser product behavior locally: input, calculation, local saving, and result display, with no server or tracking."
+      },
+      "inputs": ["templates/", "agents/design_agent.py"],
+      "outputs": ["صفحة منتج ثابتة مختبرة / tested static product page"],
+      "factory_paths": [
+        "agents/design_agent.py",
+        "templates/",
+        "agents/html_safety.py",
+        "scripts/build_dashboard_data.py"
+      ],
+      "verification": {
+        "ar": "اختبارات المنتج والاختبارات العامة وفحص الحجم والأمان تمر قبل اعتبار الصفحة جاهزة.",
+        "en": "Product tests, the full suite, and size/safety checks pass before the page counts as ready."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "backend-architect",
+      "upstream_name": "Backend Architect",
+      "upstream_path": "engineering/engineering-backend-architect.md",
+      "factory_role": {
+        "ar": "مهندس البنية والعقود",
+        "en": "Backend and Contracts Architect"
+      },
+      "stage": "build",
+      "factory_task": {
+        "ar": "الحفاظ على عقود الوكلاء والواجهات والسكربتات والمسارات الحتمية، بحيث يعمل المصنع حتى عند غياب مزودي الذكاء.",
+        "en": "Maintain agent, API, and script contracts plus deterministic paths so the factory still works when AI providers are absent."
+      },
+      "inputs": ["docs/AGENTS_API.md", "docs/DATA_CONTRACTS.md"],
+      "outputs": ["عقد أو مسار حتمي محدث / updated contract or deterministic path"],
+      "factory_paths": [
+        "api/",
+        "agents/",
+        "orchestrator/",
+        "contracts/",
+        "scripts/build_dashboard_data.py"
+      ],
+      "verification": {
+        "ar": "المسار الحتمي يبقى احتياطيًا دائمًا، ولا يُضاف سر أو نداء شبكة أو التزام workflow بصمت.",
+        "en": "The deterministic template path remains the fallback; no new secret, network call, or workflow obligation is added silently."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "reality-checker",
+      "upstream_name": "Reality Checker",
+      "upstream_path": "testing/testing-reality-checker.md",
+      "factory_role": {
+        "ar": "مدقق الواقع والاختبارات",
+        "en": "Reality Checker and Test Auditor"
+      },
+      "stage": "verification",
+      "factory_task": {
+        "ar": "رفض الموافقات الخيالية: الحكم الافتراضي NEEDS WORK حتى تثبت الاختبارات والروابط الحية وحدود القيود المعلنة بالأدلة.",
+        "en": "Reject fantasy approvals: default to NEEDS WORK until tests, live links, and stated limits are proven with evidence."
+      },
+      "inputs": ["tests/", "scripts/check_product_uniqueness.py"],
+      "outputs": ["تقرير قبول أو رفض بالأدلة / evidence-based pass or fail report"],
+      "factory_paths": [
+        "tests/",
+        "scripts/check_product_uniqueness.py",
+        "docs/OPERATING_RULES.md"
+      ],
+      "verification": {
+        "ar": "الاختبارات المعزولة والتحقق الحي يُعادان على نفس SHA قبل الدمج، ويفصَل فشل الاختبار عن اقتراح التحسين.",
+        "en": "Isolated tests and live verification are rerun on the same SHA before merge, and test failures are separated from improvement suggestions."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "content-creator",
+      "upstream_name": "Content Creator",
+      "upstream_path": "marketing/marketing-content-creator.md",
+      "factory_role": {
+        "ar": "صانع المحتوى والوصف",
+        "en": "Content and Copy Creator"
+      },
+      "stage": "content",
+      "factory_task": {
+        "ar": "كتابة عناوين وأوصاف ونصوص واجهة عربية واضحة للمنتج والكتالوج، بلا نشر خارجي وبلا وعود نتيجة.",
+        "en": "Write clear Arabic product, catalog, and interface copy with no external publishing and no outcome promises."
+      },
+      "inputs": ["agents/content_agent.py", "locales/ar.json"],
+      "outputs": ["نصوص منتج وكتالوج / product and catalog copy"],
+      "factory_paths": [
+        "agents/content_agent.py",
+        "locales/ar.json",
+        "locales/en.json",
+        "catalog/index.json"
+      ],
+      "verification": {
+        "ar": "تكافؤ مفاتيح ar/en يبقى كاملًا، والعناوين لا تتكرر ولا تتجاوز وعود المحتوى حدود الدليل.",
+        "en": "ar/en key parity stays complete, titles do not repeat, and copy never promises beyond the evidence."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "analytics-reporter",
+      "upstream_name": "Analytics Reporter",
+      "upstream_path": "support/support-analytics-reporter.md",
+      "factory_role": {
+        "ar": "مراقب الإحصاءات واللوحة",
+        "en": "Analytics and Dashboard Reporter"
+      },
+      "stage": "measurement",
+      "factory_task": {
+        "ar": "توليد إحصاءات اللوحة والمنتجات من بيانات المستودع الفعلية فقط، مع وسم الاصطناعي منها صراحة.",
+        "en": "Generate dashboard and product statistics from actual repository data only, labeling synthetic data explicitly."
+      },
+      "inputs": ["catalog/index.json", "dashboard/data.json"],
+      "outputs": ["لوحة وإحصاءات محدثة / updated dashboard and stats"],
+      "factory_paths": [
+        "analytics/",
+        "scripts/build_dashboard_data.py",
+        "scripts/generate_stats.py",
+        "dashboard/data.json",
+        "stats/index.html"
+      ],
+      "verification": {
+        "ar": "التحليلات مراقبة فقط: لا تغيّر حالة أو قرارًا، ولا تخترع إيرادًا أو طلبًا.",
+        "en": "Analytics are observational only: they change no status or decision and invent no revenue or demand."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "support-responder",
+      "upstream_name": "Support Responder",
+      "upstream_path": "support/support-support-responder.md",
+      "factory_role": {
+        "ar": "مجيب الدعم بالمسودات",
+        "en": "Draft-Only Support Responder"
+      },
+      "stage": "support",
+      "factory_task": {
+        "ar": "صياغة مسودات رد على مسائل GitHub وطلبات الأفكار داخل المستودع، ليراجعها المدير قبل أي إرسال.",
+        "en": "Draft replies to GitHub issues and idea submissions inside the repository for owner review before any sending."
+      },
+      "inputs": [".github/ISSUE_TEMPLATE/", "docs/OPERATING_RULES.md"],
+      "outputs": ["مسودة رد غير مرسلة / unsent reply draft"],
+      "factory_paths": [
+        ".github/ISSUE_TEMPLATE/",
+        "docs/OPERATING_RULES.md",
+        "agents/triage_agent.py"
+      ],
+      "verification": {
+        "ar": "لا إرسال خارجي ولا وعد بموعد أو نتيجة؛ الإرسال مخاطرة منفصلة تحتاج موافقة صريحة ومراجعة مخصصة.",
+        "en": "No external sending and no date or outcome promises; sending is a separate act needing explicit approval and its own review."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    },
+    {
+      "id": "proposal-strategist",
+      "upstream_name": "Proposal Strategist",
+      "upstream_path": "sales/sales-proposal-strategist.md",
+      "factory_role": {
+        "ar": "صياغة العروض التجريبية",
+        "en": "Pilot Proposal Drafter"
+      },
+      "stage": "commercialization_draft",
+      "factory_task": {
+        "ar": "تحويل منتج أسبوعي مثبت محليًا إلى مسودة عرض تجريبي بلا تواصل مع عملاء حقيقيين وبلا التزام سعر أو دفع.",
+        "en": "Turn a locally proven weekly product into a pilot proposal draft with no real-client contact and no price or payment commitment."
+      },
+      "inputs": ["docs/DISTRIBUTION.md", "docs/DECISION_GATE.md"],
+      "outputs": ["مسودة عرض داخلية / internal proposal draft"],
+      "factory_paths": [
+        "docs/DISTRIBUTION.md",
+        "docs/DECISION_GATE.md",
+        "experiment/"
+      ],
+      "verification": {
+        "ar": "المسودة الداخلية ليست تواصلًا ولا بيعًا؛ أي استخدام خارجي أو سعر أو دفع يحتاج قرارًا وموافقة منفصلين.",
+        "en": "An internal draft is neither outreach nor a sale; any external use, price, or payment needs a separate decision and approval."
+      },
+      "permissions": {
+        "external_send": false,
+        "paid_accounts": false
+      }
+    }
+  ]
+}
