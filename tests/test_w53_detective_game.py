@@ -113,6 +113,17 @@ if (JSON.stringify(arKeys) !== JSON.stringify(enKeys)) failures.push("string key
 });
 if (DetectiveCore.scoreFor("easy", 0, 0, 0) !== 100) failures.push("score base");
 if (DetectiveCore.scoreFor("easy", 600, 2, 1) >= 100) failures.push("score penalties");
+["ar","en"].forEach(function (L) {
+  var S = DetectiveCore.STRINGS[L];
+  if (!S.guide_title) failures.push("guide title missing " + L);
+  if (!Array.isArray(S.guide_sections) || S.guide_sections.length < 6) failures.push("guide sections " + L);
+  else S.guide_sections.forEach(function (sec) { if (!sec[0] || !Array.isArray(sec[1]) || !sec[1].length) failures.push("guide shape " + L); });
+});
+var arGuide = JSON.stringify(DetectiveCore.STRINGS.ar.guide_sections || []);
+var enGuide = JSON.stringify(DetectiveCore.STRINGS.en.guide_sections || []);
+if ((DetectiveCore.STRINGS.ar.guide_sections || []).length !== (DetectiveCore.STRINGS.en.guide_sections || []).length) failures.push("guide parity");
+if (arGuide.indexOf("الحبل") < 0 || arGuide.indexOf("المكتبة") < 0) failures.push("ar guide example");
+if (enGuide.indexOf("rope") < 0 || enGuide.indexOf("library") < 0) failures.push("en guide example");
 if (failures.length) { console.error("FAIL " + failures.join("; ")); process.exit(1); }
 console.log("unique-solution cases verified across easy/medium/hard in ar+en");
 """
@@ -121,3 +132,14 @@ console.log("unique-solution cases verified across easy/medium/hard in ar+en");
     script.write_text(harness, encoding="utf-8")
     result = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=180)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_w53_guide_present_in_both_languages():
+    page = _page()
+    assert page.count('class="guide-title"') >= 2
+    assert page.count('class="guide-body"') >= 2
+    assert '<details class="guide" open>' in page
+    assert page.count("guide_title:") == 2
+    assert page.count("guide_sections:") == 2
+    assert "دليل اللعب" in page
+    assert "How to play" in page
