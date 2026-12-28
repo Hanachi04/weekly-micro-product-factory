@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>من قتل؟ محقق</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#141019;color:#f3ead9;min-height:100vh;padding:1rem}
+header{max-width:760px;margin:0 auto 1rem;background:#2b1d3a;border:1px solid #4c3566;border-radius:16px;padding:1.1rem 1.25rem;text-align:center}
+header h1{font-size:1.55rem;color:#f5c86b}
+header .desc{font-size:.92rem;line-height:1.8;color:#d8c9ec;margin-top:.45rem}
+.wrap{max-width:760px;margin:0 auto}
+.card{background:#1f162b;border:1px solid #3a2a4d;border-radius:14px;padding:1rem;margin-bottom:1rem}
+.card h2{font-size:1.05rem;color:#f5c86b;margin-bottom:.8rem;border-bottom:2px solid #4c3566;padding-bottom:.45rem}
+.card h3{font-size:.98rem;color:#f5c86b;margin:.9rem 0 .5rem}
+.note{font-size:.88rem;line-height:1.8;color:#bfaed8}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+button{border:none;border-radius:9px;padding:.55rem 1rem;font-size:.92rem;font-weight:700;cursor:pointer;background:#f5c86b;color:#2b1d3a}
+button:hover{opacity:.88}
+button.alt{background:#4c3566;color:#f3ead9}
+button.ghost{background:#33244a;color:#f3ead9}
+button:disabled{opacity:.45;cursor:default}
+.diff-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.diff-row button.sel{background:#e2574c;color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.stat{background:#33244a;border-radius:8px;padding:.35rem .7rem;font-size:.85rem}
+.stat b{color:#f5c86b}
+.timer{font-size:1.15rem;font-weight:800;color:#f5c86b;direction:ltr;text-align:center;margin:.4rem 0}
+.clues{list-style-position:inside;line-height:2;font-size:.98rem}
+.clues li{border-bottom:1px solid #33244a;padding:.15rem 0}
+.grid-scroll{overflow-x:auto}
+table.grid{border-collapse:collapse;width:100%;margin-bottom:.5rem;font-size:.82rem}
+table.grid th,table.grid td{border:1px solid #4c3566;padding:.3rem;text-align:center;min-width:2.6rem}
+table.grid th.rowh{text-align:start;background:#2b1d3a;color:#f3ead9;white-space:nowrap}
+table.grid th.colh{background:#2b1d3a;color:#d8c9ec;font-size:.75rem}
+.cell{width:2.4rem;height:2.4rem;border-radius:8px;background:#33244a;color:#f3ead9;font-size:1.05rem;font-weight:800}
+.cell.m1{background:#2e7d4f;color:#fff}
+.cell.m2{background:#b03a30;color:#fff}
+.feedback{min-height:1.6em;font-size:.92rem;line-height:1.8;color:#f5c86b;margin-top:.5rem}
+.hintbox{min-height:1.6em;font-size:.92rem;line-height:1.8;color:#8fd6a8;margin-top:.3rem}
+.acc-row{display:grid;grid-template-columns:1fr;gap:.6rem}
+label{display:block;font-size:.85rem;color:#d8c9ec;margin-bottom:.3rem;font-weight:600}
+select{width:100%;padding:.55rem;border:1px solid #4c3566;border-radius:9px;font-size:1rem;background:#33244a;color:#f3ead9}
+.result{display:none;border-radius:14px;padding:1.1rem;margin-bottom:1rem;text-align:center;line-height:1.9}
+.result.show{display:block}
+.result.win{background:#1d3325;border:1px solid #2e7d4f}
+.result.lose{background:#3a1f1b;border:1px solid #b03a30}
+.result h2{font-size:1.3rem;margin-bottom:.4rem}
+.langbtn{float:inline-end}
+footer{max-width:760px;margin:0 auto;font-size:.8rem;color:#8d7bb0;line-height:1.7;text-align:center;padding-bottom:1rem}
+</style>
+</head>
+<body>
+<header>
+<button type="button" class="ghost langbtn" id="lang-toggle">English</button>
+<h1 id="app-title">من قتل؟ محقق</h1>
+<p class="desc" id="app-subtitle"></p>
+</header>
+<div class="wrap">
+<div class="card">
+<h2 id="setup-h"></h2>
+<p class="note" id="howto"></p>
+<h3 id="diff-h"></h3>
+<div class="diff-row" id="diff-row">
+<button type="button" class="alt" data-diff="easy"></button>
+<button type="button" class="alt" data-diff="medium"></button>
+<button type="button" class="alt" data-diff="hard"></button>
+</div>
+<div class="btn-row"><button type="button" id="start-btn"></button></div>
+<div class="stats" id="stats"></div>
+</div>
+<div class="card" id="game-card" style="display:none">
+<h2 id="case-title"></h2>
+<p class="note" id="case-intro"></p>
+<div class="timer" id="timer">00:00</div>
+<h3 id="clues-h"></h3>
+<ol class="clues" id="clues"></ol>
+<h3 id="grid-weapons-h"></h3>
+<div class="grid-scroll" id="grid-weapons"></div>
+<h3 id="grid-locations-h"></h3>
+<div class="grid-scroll" id="grid-locations"></div>
+<p class="note" id="legend"></p>
+<div class="btn-row">
+<button type="button" id="check-btn"></button>
+<button type="button" class="alt" id="hint-btn"></button>
+<button type="button" class="ghost" id="abandon-btn"></button>
+</div>
+<p class="feedback" id="feedback"></p>
+<p class="hintbox" id="hint-text"></p>
+<h3 id="accuse-h"></h3>
+<div class="acc-row">
+<div><label for="acc-culprit" id="acc-culprit-label"></label><select id="acc-culprit"></select></div>
+<div><label for="acc-weapon" id="acc-weapon-label"></label><select id="acc-weapon"></select></div>
+<div><label for="acc-location" id="acc-location-label"></label><select id="acc-location"></select></div>
+</div>
+<div class="btn-row"><button type="button" id="accuse-btn"></button></div>
+<p class="note" id="attempts"></p>
+</div>
+<div class="result" id="result"></div>
+</div>
+<footer id="footer"></footer>
+<script id="detective-core">
+"use strict";
+/* Pure game core: no DOM access. Case data stores pool indices only, so the
+   same case renders in Arabic or English without regeneration. */
+var POOLS = {
+  ar: {
+    suspects: ["ليلى","عمر","كريم","سارة","يوسف","مريم","حسن","نور","سامر","هدى","رامي","دينا"],
+    weapons: ["الشمعدان","الحبل","المطرقة","المقص الكبير","الزجاجة الثقيلة","العصا المعدنية","السكين","الحجر الثقيل"],
+    locations: ["المكتبة","الحديقة","المطبخ","غرفة المعيشة","المرآب","العلية","القبو","الشرفة"],
+    victims: ["منصور","حياة","بشير","زهرة","لطفي"],
+    titles: ["قضية الليلة الماطرة","لغز الفجر","سر المنزل القديم","الجريمة قبل الفجر","قضية الغرفة المغلقة","ليلة لا تُنسى"]
+  },
+  en: {
+    suspects: ["Laila","Omar","Karim","Sara","Youssef","Mariam","Hassan","Nour","Samer","Hoda","Rami","Dina"],
+    weapons: ["candlestick","rope","hammer","large scissors","heavy bottle","metal rod","knife","heavy stone"],
+    locations: ["library","garden","kitchen","living room","garage","attic","basement","balcony"],
+    victims: ["Mansour","Hayat","Bashir","Zahra","Lotfi"],
+    titles: ["The Rainy-Night Case","Puzzle at Dawn","Secret of the Old House","Crime Before Dawn","The Locked-Room Case","An Unforgettable Night"]
+  }
+};
+var FEMALE_IDX = {0:true, 3:true, 5:true, 7:true, 9:true, 11:true};
+var DIFFICULTY_INFO = {
+  easy: {size:3, baseScore:100, minClues:4, maxClues:7},
+  medium: {size:4, baseScore:200, minClues:6, maxClues:10},
+  hard: {size:5, baseScore:350, minClues:8, maxClues:13}
+};
+var STRINGS = {
+  ar: {
+    subtitle: "لعبة استنتاج منطقي عربية أصلية: اقرأ الأدلة، املأ شبكتي الاستنتاج، ثم اتّهم القاتل والسلاح والمكان.",
+    howto: "وُجدت جثة في المنزل وعندك ثلاثة مشتبهون أو أكثر. كل دليل جملة صادقة أو كاذبة عن الارتباطات: اضغط خلية للتبديل بين فارغ وعلامة صح وعلامة خطأ. تحقق من شبكتك أو خذ تلميحًا (٥ كحد أقصى)، ثم قدّم اتهامك: عندك ٣ محاولات فقط.",
+    difficulty: "الصعوبة",
+    easy: "سهلة — ٣ مشتبهون", medium: "متوسطة — ٤ مشتبهون", hard: "صعبة — ٥ مشتبهون",
+    start: "ابدأ قضية جديدة", newcase: "قضية جديدة",
+    setup_h: "إعداد المحقق",
+    clues_h: "الأدلة", check: "تحقق من الشبكة", hint: "تلميح", abandon: "تخلَّ عن القضية",
+    grid_weapons: "المشتبهون × الأسلحة", grid_locations: "المشتبهون × الأماكن",
+    legend: "اضغط أي خلية للتبديل: فارغ ← صح ← خطأ.",
+    accuse_h: "الاتهام النهائي", culprit: "القاتل", weapon: "السلاح", location: "المكان", choose: "اختر…", accuse: "اتّهم الآن",
+    attempts_left: "محاولات الاتهام المتبقية: {n} من ٣",
+    hints_left: "التلميحات المتبقية: {n} من ٥",
+    timer: "الوقت", score: "النقاط",
+    stats_cases: "قضايا لعبتها", stats_solved: "قضايا حللتها", stats_streak: "سلسلة الانتصارات", stats_best_streak: "أفضل سلسلة", stats_best_time: "أسرع حل",
+    intro: "وُجد {victim} جثةً هامدة داخل المنزل عند الفجر. المشتبهون حاضرون، والأدلة بين يديك. اكتشف: من القاتل؟ وبأي سلاح؟ وأين وقعت الجريمة؟",
+    fb_empty_check: "علّم خلية واحدة على الأقل في الشبكة أولًا.",
+    fb_wrong: "في شبكتك {wrong} علامة خاطئة من أصل {total}. راجع الأدلة.",
+    fb_ok: "شبكتك صحيحة حتى الآن ({correct} علامة صحيحة).",
+    fb_wrong_accuse: "الاتهام خاطئ. تبقّى لك {n} من المحاولات. راجع الأدلة والشبكة.",
+    fb_incomplete: "اختر القاتل والسلاح والمكان قبل الاتهام.",
+    hint_max: "استخدمت أقصى عدد من التلميحات في هذه القضية.",
+    hint_done: "كل الارتباطات الصحيحة معلّمة في شبكتك.",
+    hint_text_suspect: "تلميح: {s} مرتبط فعلًا بـ {x}.",
+    won_h: "أحسنت أيها المحقق!", won_body: "حللت القضية في {time} وحصلت على {score} نقطة. السلسلة الحالية: {streak}.",
+    lost_h: "انتهت المحاولات", lost_body: "القاتل الحقيقي: {culprit}، بالسلاح: {weapon}، في المكان: {location}. جرّب قضية جديدة.",
+    footer: "لعبة أصلية تعمل بالكامل داخل متصفحك: بلا حساب ولا خادم، وتُحفظ إحصاءاتك محليًا فقط."
+  },
+  en: {
+    subtitle: "An original logic-deduction game: read the clues, fill the two deduction grids, then name the culprit, weapon and location.",
+    howto: "A body was found in the house and there are three or more suspects. Every clue is a true or false statement about pairings: tap a cell to cycle empty, check, cross. Check your grid or take a hint (5 max), then accuse: you only get 3 attempts.",
+    difficulty: "Difficulty",
+    easy: "Easy — 3 suspects", medium: "Medium — 4 suspects", hard: "Hard — 5 suspects",
+    start: "Start a new case", newcase: "New case",
+    setup_h: "Detective setup",
+    clues_h: "Clues", check: "Check grid", hint: "Hint", abandon: "Abandon case",
+    grid_weapons: "Suspects × Weapons", grid_locations: "Suspects × Locations",
+    legend: "Tap any cell to cycle: empty, check, cross.",
+    accuse_h: "Final accusation", culprit: "Culprit", weapon: "Weapon", location: "Location", choose: "Choose…", accuse: "Accuse now",
+    attempts_left: "Accusation attempts left: {n} of 3",
+    hints_left: "Hints left: {n} of 5",
+    timer: "Time", score: "Score",
+    stats_cases: "Cases played", stats_solved: "Cases solved", stats_streak: "Win streak", stats_best_streak: "Best streak", stats_best_time: "Fastest solve",
+    intro: "{victim} was found dead inside the house at dawn. The suspects are present and the evidence is in your hands. Find out: who is the culprit, with which weapon, and where did it happen?",
+    fb_empty_check: "Mark at least one cell in your grid first.",
+    fb_wrong: "Your grid has {wrong} wrong marks out of {total}. Re-read the clues.",
+    fb_ok: "Your grid is correct so far ({correct} correct marks).",
+    fb_wrong_accuse: "Wrong accusation. You have {n} attempts left. Re-check the clues and your grid.",
+    fb_incomplete: "Choose the culprit, weapon and location before accusing.",
+    hint_max: "You have used the maximum number of hints in this case.",
+    hint_done: "Every correct pairing is already marked in your grid.",
+    hint_text_suspect: "Hint: {s} is indeed paired with {x}.",
+    won_h: "Well done, detective!", won_body: "You solved the case in {time} and scored {score} points. Current streak: {streak}.",
+    lost_h: "Out of attempts", lost_body: "The real culprit: {culprit}, with the {weapon}, in the {location}. Try a new case.",
+    footer: "An original game that runs entirely in your browser: no account, no server, and your stats stay local only."
+  }
+};
+function pools(lang) { return POOLS[lang] || POOLS.ar; }
+function strings(lang) { return STRINGS[lang] || STRINGS.ar; }
+function fmtTime(totalSeconds) {
+  var m = Math.floor(totalSeconds / 60), s = totalSeconds % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+function shuffled(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i -= 1) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function randomInt(maxExclusive) { return Math.floor(Math.random() * maxExclusive); }
+function shuffledIdx(n) { return shuffled(Array.from({length: n}, function(_, i){ return i; })); }
+var permCache = {};
+function permutations(n) {
+  var cached = permCache[n];
+  if (cached) return cached;
+  var result = [];
+  (function build(prefix, rest) {
+    if (rest.length === 0) { result.push(prefix.slice()); return; }
+    for (var i = 0; i < rest.length; i += 1) {
+      build(prefix.concat([rest[i]]), rest.slice(0, i).concat(rest.slice(i + 1)));
+    }
+  })([], Array.from({length: n}, function(_, i){ return i; }));
+  permCache[n] = result;
+  return result;
+}
+function clueHolds(clue, culprit, weaponPerm, locationPerm, weaponInverse) {
+  switch (clue.kind) {
+    case "SW": return (weaponPerm[clue.a] === clue.b) === clue.truth;
+    case "SL": return (locationPerm[clue.a] === clue.b) === clue.truth;
+    case "WL": return (locationPerm[weaponInverse[clue.a]] === clue.b) === clue.truth;
+    case "CW": return (weaponPerm[culprit] === clue.b) === clue.truth;
+    case "CL": return (locationPerm[culprit] === clue.b) === clue.truth;
+    case "C": return (culprit === clue.a) === clue.truth;
+    default: return true;
+  }
+}
+var inverseCache = {};
+function permInverses(size) {
+  var cached = inverseCache[size];
+  if (cached) return cached;
+  var inverses = permutations(size).map(function(perm) {
+    var inv = new Array(size).fill(0);
+    perm.forEach(function(v, s) { inv[v] = s; });
+    return inv;
+  });
+  inverseCache[size] = inverses;
+  return inverses;
+}
+function countDistinctTriples(clues, size, cap) {
+  var perms = permutations(size);
+  var inverses = permInverses(size);
+  var seen = {};
+  var count = 0;
+  for (var culprit = 0; culprit < size && count < cap; culprit += 1) {
+    for (var wi = 0; wi < perms.length && count < cap; wi += 1) {
+      var weaponPerm = perms[wi], weaponInverse = inverses[wi];
+      for (var li = 0; li < perms.length; li += 1) {
+        var locationPerm = perms[li], ok = true;
+        for (var ci = 0; ci < clues.length; ci += 1) {
+          if (!clueHolds(clues[ci], culprit, weaponPerm, locationPerm, weaponInverse)) { ok = false; break; }
+        }
+        if (ok) {
+          var key = culprit + "|" + weaponPerm[culprit] + "|" + locationPerm[culprit];
+          if (!seen[key]) { seen[key] = true; count += 1; if (count >= cap) return count; }
+        }
+      }
+    }
+  }
+  return count;
+}
+function suspectName(gameCase, pos, lang) { return pools(lang).suspects[gameCase.suspectIdx[pos]]; }
+function weaponName(gameCase, pos, lang) { return pools(lang).weapons[gameCase.weaponIdx[pos]]; }
+function locationName(gameCase, pos, lang) { return pools(lang).locations[gameCase.locationIdx[pos]]; }
+function phrase(clue, gameCase, lang) {
+  var S = suspectName(gameCase, clue.a, lang);
+  var W = weaponName(gameCase, clue.b, lang);
+  var L = locationName(gameCase, clue.b, lang);
+  var Wa = weaponName(gameCase, clue.a, lang);
+  var female = !!FEMALE_IDX[gameCase.suspectIdx[clue.a]];
+  if (lang === "en") {
+    switch (clue.kind) {
+      case "SW": return clue.truth ? (S + " used the " + W + ".") : (S + " did not use the " + W + ".");
+      case "SL": return clue.truth ? (S + " was in the " + L + ".") : (S + " was not in the " + L + ".");
+      case "WL": return clue.truth ? ("The " + Wa + " was in the " + L + ".") : ("The " + Wa + " was not in the " + L + ".");
+      case "CW": return clue.truth ? ("The culprit used the " + W + ".") : ("The culprit did not use the " + W + ".");
+      case "CL": return clue.truth ? ("The culprit was in the " + L + ".") : ("The culprit was not in the " + L + ".");
+      case "C": return clue.truth ? (S + " is the culprit.") : (S + " is not the culprit.");
+      default: return "";
+    }
+  }
+  var used = female ? "استخدمت" : "استخدم", notUsed = female ? "لم تستخدم" : "لم يستخدم";
+  var was = female ? "كانت" : "كان", wasNot = female ? "لم تكن" : "لم يكن", isNot = female ? "ليست" : "ليس";
+  switch (clue.kind) {
+    case "SW": return clue.truth ? (S + " " + used + " " + W + ".") : (S + " " + notUsed + " " + W + ".");
+    case "SL": return clue.truth ? (S + " " + was + " في " + L + ".") : (S + " " + wasNot + " في " + L + ".");
+    case "WL": return clue.truth ? (Wa + " كان في " + L + ".") : (Wa + " لم يكن في " + L + ".");
+    case "CW": return clue.truth ? ("القاتل استخدم " + W + ".") : ("القاتل لم يستخدم " + W + ".");
+    case "CL": return clue.truth ? ("القاتل كان في " + L + ".") : ("القاتل لم يكن في " + L + ".");
+    case "C": return clue.truth ? (S + " هو القاتل.") : (S + " " + isNot + " القاتل.");
+    default: return "";
+  }
+}
+function buildCandidates(solution, size) {
+  var candidates = [];
+  function add(kind, a, b, truth) { candidates.push({kind: kind, a: a, b: b, truth: truth}); }
+  for (var s = 0; s < size; s += 1) {
+    for (var w = 0; w < size; w += 1) add("SW", s, w, solution.weaponBySuspect[s] === w);
+    for (var l = 0; l < size; l += 1) add("SL", s, l, solution.locationBySuspect[s] === l);
+  }
+  for (var w2 = 0; w2 < size; w2 += 1) {
+    var holder = solution.weaponBySuspect.indexOf(w2);
+    var weaponLocation = solution.locationBySuspect[holder];
+    for (var l2 = 0; l2 < size; l2 += 1) add("WL", w2, l2, weaponLocation === l2);
+  }
+  for (var w3 = 0; w3 < size; w3 += 1) add("CW", 0, w3, solution.weapon === w3);
+  for (var l3 = 0; l3 < size; l3 += 1) add("CL", 0, l3, solution.location === l3);
+  for (var s2 = 0; s2 < size; s2 += 1) {
+    if (s2 !== solution.culprit) add("C", s2, 0, false);
+  }
+  return shuffled(candidates);
+}
+function fallbackClues(solution, size) {
+  var clues = [];
+  function add(kind, a, b, truth) { clues.push({kind: kind, a: a, b: b, truth: truth}); }
+  add("CW", 0, solution.weapon, true);
+  add("CL", 0, solution.location, true);
+  for (var s = 0; s < size; s += 1) {
+    if (s !== solution.culprit) {
+      add("SW", s, solution.weapon, false);
+      add("SL", s, solution.location, false);
+    }
+  }
+  return clues;
+}
+function newSolution(size) {
+  var weaponBySuspect = shuffledIdx(size);
+  var locationBySuspect = shuffledIdx(size);
+  var culprit = randomInt(size);
+  return {
+    culprit: culprit,
+    weapon: weaponBySuspect[culprit],
+    location: locationBySuspect[culprit],
+    weaponBySuspect: weaponBySuspect,
+    locationBySuspect: locationBySuspect
+  };
+}
+function newCase(difficulty, solution, clues) {
+  var size = DIFFICULTY_INFO[difficulty].size;
+  return {
+    id: "case-" + Date.now() + "-" + randomInt(1000000),
+    difficulty: difficulty,
+    size: size,
+    titleIdx: randomInt(POOLS.ar.titles.length),
+    victimIdx: randomInt(POOLS.ar.victims.length),
+    suspectIdx: shuffledIdx(POOLS.ar.suspects.length).slice(0, size),
+    weaponIdx: shuffledIdx(POOLS.ar.weapons.length).slice(0, size),
+    locationIdx: shuffledIdx(POOLS.ar.locations.length).slice(0, size),
+    clues: clues,
+    solution: solution
+  };
+}
+function generateCase(difficulty) {
+  var info = DIFFICULTY_INFO[difficulty] || DIFFICULTY_INFO.easy;
+  var diff = DIFFICULTY_INFO[difficulty] ? difficulty : "easy";
+  var size = info.size;
+  for (var attempt = 0; attempt < 25; attempt += 1) {
+    var solution = newSolution(size);
+    var candidates = buildCandidates(solution, size);
+    var selected = [];
+    var distinct = countDistinctTriples(selected, size, 25);
+    for (var ci = 0; ci < candidates.length; ci += 1) {
+      var candidate = candidates[ci];
+      if (selected.length >= info.maxClues && distinct <= 1) break;
+      if (selected.length >= info.maxClues + 3) break;
+      if (distinct <= 1 && selected.length >= info.minClues) break;
+      var trial = selected.concat([candidate]);
+      var trialDistinct = countDistinctTriples(trial, size, 25);
+      if (trialDistinct < distinct || (distinct <= 1 && selected.length < info.minClues)) {
+        selected.push(candidate);
+        distinct = trialDistinct;
+      }
+    }
+    if (distinct === 1 && selected.length >= Math.min(info.minClues, 3)) {
+      return newCase(diff, solution, selected);
+    }
+  }
+  var s2 = newSolution(size);
+  return newCase(diff, s2, fallbackClues(s2, size));
+}
+function scoreFor(difficulty, seconds, hintsUsed, wrongChecks) {
+  var base = (DIFFICULTY_INFO[difficulty] || DIFFICULTY_INFO.easy).baseScore;
+  var timePenalty = Math.floor(seconds / 60) * 5;
+  return Math.max(25, base - hintsUsed * 15 - wrongChecks * 10 - timePenalty);
+}
+function emptyMarks(size) {
+  function grid() {
+    var rows = [];
+    for (var i = 0; i < size; i += 1) rows.push(new Array(size).fill(0));
+    return rows;
+  }
+  return {weapons: grid(), locations: grid()};
+}
+function checkMarks(gameCase, marks) {
+  var correct = 0, wrong = 0;
+  function tally(grid, truthRow) {
+    grid.forEach(function(row, i) {
+      row.forEach(function(mark, j) {
+        if (mark === 0) return;
+        var isTruePair = truthRow[i] === j;
+        var isCorrect = mark === 1 ? isTruePair : !isTruePair;
+        if (isCorrect) correct += 1; else wrong += 1;
+      });
+    });
+  }
+  tally(marks.weapons, gameCase.solution.weaponBySuspect);
+  tally(marks.locations, gameCase.solution.locationBySuspect);
+  return {correct: correct, wrong: wrong, total: correct + wrong};
+}
+function nextHint(gameCase, marks) {
+  var s, w, l;
+  for (s = 0; s < gameCase.size; s += 1) {
+    w = gameCase.solution.weaponBySuspect[s];
+    if (!marks.weapons[s] || marks.weapons[s][w] !== 1) return {grid: "weapons", row: s, col: w};
+  }
+  for (s = 0; s < gameCase.size; s += 1) {
+    l = gameCase.solution.locationBySuspect[s];
+    if (!marks.locations[s] || marks.locations[s][l] !== 1) return {grid: "locations", row: s, col: l};
+  }
+  return null;
+}
+var DetectiveCore = {
+  POOLS: POOLS, STRINGS: STRINGS, DIFFICULTY_INFO: DIFFICULTY_INFO,
+  generateCase: generateCase, countDistinctTriples: countDistinctTriples,
+  clueHolds: clueHolds, phrase: phrase, scoreFor: scoreFor,
+  checkMarks: checkMarks, nextHint: nextHint, emptyMarks: emptyMarks,
+  suspectName: suspectName, weaponName: weaponName, locationName: locationName,
+  fallbackClues: fallbackClues, pools: pools, strings: strings, fmtTime: fmtTime
+};
+if (typeof module !== "undefined" && module.exports) { module.exports = DetectiveCore; }
+</script>
+<script id="detective-ui">
+"use strict";
+(function () {
+  var C = DetectiveCore;
+  var STATS_KEY = "detective-game-v1-stats";
+  var GAME_KEY = "detective-game-v1-game";
+  var LANG_KEY = "detective-game-v1-lang";
+  var lang = "ar";
+  try {
+    var savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang === "en") lang = "en";
+  } catch (e) { /* storage unavailable */ }
+  var difficulty = "easy";
+  var stats = {solvedCount: 0, streak: 0, bestStreak: 0, bestTimeSeconds: 0, lastScore: 0, casesPlayed: 0};
+  try {
+    var rawStats = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+    if (rawStats && typeof rawStats === "object") stats = Object.assign(stats, rawStats);
+  } catch (e) { /* ignore */ }
+  var game = null;
+  try {
+    var rawGame = JSON.parse(localStorage.getItem(GAME_KEY) || "null");
+    if (rawGame && rawGame.caseData && rawGame.caseData.solution) game = rawGame;
+  } catch (e) { /* ignore */ }
+  if (game && game.caseData.difficulty) difficulty = game.caseData.difficulty;
+
+  function $(id) { return document.getElementById(id); }
+  function t(key, vars) {
+    var s = C.strings(lang)[key] || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(String(vars[k])); });
+    return s;
+  }
+  function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} }
+  function saveGame() {
+    try {
+      if (game) localStorage.setItem(GAME_KEY, JSON.stringify(game));
+      else localStorage.removeItem(GAME_KEY);
+    } catch (e) {}
+  }
+  function elapsedSeconds() {
+    if (!game || !game.startedAt) return 0;
+    return Math.max(0, Math.floor((Date.now() - game.startedAt) / 1000));
+  }
+  function renderStatic() {
+    var d = document.documentElement;
+    d.lang = lang;
+    d.dir = lang === "ar" ? "rtl" : "ltr";
+    $("lang-toggle").textContent = lang === "ar" ? "English" : "العربية";
+    $("app-subtitle").textContent = t("subtitle");
+    $("setup-h").textContent = t("setup_h");
+    $("howto").textContent = t("howto");
+    $("diff-h").textContent = t("difficulty");
+    $("start-btn").textContent = t("start");
+    $("clues-h").textContent = t("clues_h");
+    $("grid-weapons-h").textContent = t("grid_weapons");
+    $("grid-locations-h").textContent = t("grid_locations");
+    $("legend").textContent = t("legend");
+    $("check-btn").textContent = t("check");
+    $("hint-btn").textContent = t("hint");
+    $("abandon-btn").textContent = t("abandon");
+    $("accuse-h").textContent = t("accuse_h");
+    $("acc-culprit-label").textContent = t("culprit");
+    $("acc-weapon-label").textContent = t("weapon");
+    $("acc-location-label").textContent = t("location");
+    $("accuse-btn").textContent = t("accuse");
+    $("footer").textContent = t("footer");
+    document.querySelectorAll("[data-diff]").forEach(function (b) {
+      b.textContent = t(b.getAttribute("data-diff"));
+      b.classList.toggle("sel", b.getAttribute("data-diff") === difficulty);
+    });
+  }
+  function renderStats() {
+    var el = $("stats");
+    el.innerHTML = "";
+    var rows = [
+      [t("stats_cases"), stats.casesPlayed],
+      [t("stats_solved"), stats.solvedCount],
+      [t("stats_streak"), stats.streak],
+      [t("stats_best_streak"), stats.bestStreak],
+      [t("stats_best_time"), stats.bestTimeSeconds ? C.fmtTime(stats.bestTimeSeconds) : "—"]
+    ];
+    rows.forEach(function (r) {
+      var span = document.createElement("span");
+      span.className = "stat";
+      span.textContent = r[0] + ": ";
+      var b = document.createElement("b");
+      b.textContent = String(r[1]);
+      span.appendChild(b);
+      el.appendChild(span);
+    });
+  }
+  function buildGrid(container, gridKey, colNames) {
+    var gc = game.caseData;
+    container.innerHTML = "";
+    var table = document.createElement("table");
+    table.className = "grid";
+    var thead = document.createElement("thead");
+    var hrow = document.createElement("tr");
+    var corner = document.createElement("th");
+    corner.className = "rowh";
+    corner.textContent = t("culprit");
+    hrow.appendChild(corner);
+    colNames.forEach(function (name) {
+      var th = document.createElement("th");
+      th.className = "colh";
+      th.textContent = name;
+      hrow.appendChild(th);
+    });
+    thead.appendChild(hrow);
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    for (var i = 0; i < gc.size; i += 1) {
+      var tr = document.createElement("tr");
+      var rh = document.createElement("th");
+      rh.className = "rowh";
+      rh.textContent = C.suspectName(gc, i, lang);
+      tr.appendChild(rh);
+      for (var j = 0; j < gc.size; j += 1) {
+        var td = document.createElement("td");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cell";
+        var mark = game.marks[gridKey][i][j];
+        btn.textContent = mark === 1 ? "✓" : (mark === 2 ? "✗" : "");
+        if (mark === 1) btn.classList.add("m1");
+        if (mark === 2) btn.classList.add("m2");
+        btn.setAttribute("data-grid", gridKey);
+        btn.setAttribute("data-row", String(i));
+        btn.setAttribute("data-col", String(j));
+        btn.setAttribute("aria-label", C.suspectName(gc, i, lang) + " / " + colNames[j]);
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    container.appendChild(table);
+  }
+  function fillSelect(select, names, value) {
+    select.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = "-1";
+    ph.textContent = t("choose");
+    select.appendChild(ph);
+    names.forEach(function (name, idx) {
+      var op = document.createElement("option");
+      op.value = String(idx);
+      op.textContent = name;
+      select.appendChild(op);
+    });
+    select.value = String(value);
+  }
+  function renderAttempts() {
+    if (!game) { $("attempts").textContent = ""; return; }
+    $("attempts").textContent = t("attempts_left", {n: 3 - game.wrongAccusations}) + " • " + t("hints_left", {n: Math.max(0, 5 - game.hintsUsed)});
+  }
+  function renderCase() {
+    var gc = game.caseData;
+    $("game-card").style.display = "";
+    $("case-title").textContent = C.pools(lang).titles[gc.titleIdx];
+    $("case-intro").textContent = t("intro", {victim: C.pools(lang).victims[gc.victimIdx]});
+    var cluesEl = $("clues");
+    cluesEl.innerHTML = "";
+    gc.clues.forEach(function (clue) {
+      var li = document.createElement("li");
+      li.textContent = C.phrase(clue, gc, lang);
+      cluesEl.appendChild(li);
+    });
+    var weapons = [];
+    var locations = [];
+    for (var i = 0; i < gc.size; i += 1) {
+      weapons.push(C.weaponName(gc, i, lang));
+      locations.push(C.locationName(gc, i, lang));
+    }
+    buildGrid($("grid-weapons"), "weapons", weapons);
+    buildGrid($("grid-locations"), "locations", locations);
+    var suspects = [];
+    for (var k = 0; k < gc.size; k += 1) suspects.push(C.suspectName(gc, k, lang));
+    fillSelect($("acc-culprit"), suspects, game.accusation.culprit);
+    fillSelect($("acc-weapon"), weapons, game.accusation.weapon);
+    fillSelect($("acc-location"), locations, game.accusation.location);
+    $("feedback").textContent = game.feedback || "";
+    $("hint-text").textContent = game.hintText || "";
+    renderAttempts();
+    $("timer").textContent = C.fmtTime(elapsedSeconds());
+  }
+  function showResult(kind, heading, body) {
+    var box = $("result");
+    box.className = "result show " + kind;
+    box.innerHTML = "";
+    var h = document.createElement("h2");
+    h.textContent = heading;
+    var p = document.createElement("p");
+    p.textContent = body;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = t("newcase");
+    btn.addEventListener("click", startCase);
+    box.appendChild(h);
+    box.appendChild(p);
+    box.appendChild(btn);
+  }
+  function hideResult() { $("result").className = "result"; $("result").innerHTML = ""; }
+  function startCase() {
+    var gc = C.generateCase(difficulty);
+    game = {
+      caseData: gc,
+      marks: C.emptyMarks(gc.size),
+      accusation: {culprit: -1, weapon: -1, location: -1},
+      startedAt: Date.now(),
+      hintsUsed: 0,
+      wrongAccusations: 0,
+      wrongChecks: 0,
+      feedback: "",
+      hintText: ""
+    };
+    stats.casesPlayed += 1;
+    saveStats();
+    saveGame();
+    hideResult();
+    renderCase();
+    renderStats();
+  }
+  function abandonCase() {
+    game = null;
+    saveGame();
+    $("game-card").style.display = "none";
+    hideResult();
+  }
+  function cycleMark(gridKey, row, col) {
+    if (!game) return;
+    var cur = game.marks[gridKey][row][col] || 0;
+    game.marks[gridKey][row][col] = (cur + 1) % 3;
+    saveGame();
+    renderCase();
+  }
+  function onGridClick(ev) {
+    var btn = ev.target.closest ? ev.target.closest("button.cell") : null;
+    if (!btn || !game) return;
+    cycleMark(
+      btn.getAttribute("data-grid"),
+      parseInt(btn.getAttribute("data-row"), 10),
+      parseInt(btn.getAttribute("data-col"), 10)
+    );
+  }
+  function checkGrid() {
+    if (!game) return;
+    var res = C.checkMarks(game.caseData, game.marks);
+    game.hintText = "";
+    if (res.total === 0) {
+      game.feedback = t("fb_empty_check");
+    } else if (res.wrong > 0) {
+      game.wrongChecks += 1;
+      game.feedback = t("fb_wrong", {wrong: res.wrong, total: res.total});
+    } else {
+      game.feedback = t("fb_ok", {correct: res.correct});
+    }
+    saveGame();
+    renderCase();
+  }
+  function useHint() {
+    if (!game) return;
+    if (game.hintsUsed >= 5) {
+      game.feedback = t("hint_max");
+      game.hintText = "";
+      saveGame();
+      renderCase();
+      return;
+    }
+    var hint = C.nextHint(game.caseData, game.marks);
+    if (!hint) {
+      game.hintText = t("hint_done");
+      game.feedback = "";
+      saveGame();
+      renderCase();
+      return;
+    }
+    game.marks[hint.grid][hint.row][hint.col] = 1;
+    game.hintsUsed += 1;
+    var gc = game.caseData;
+    var xName = hint.grid === "weapons" ? C.weaponName(gc, hint.col, lang) : C.locationName(gc, hint.col, lang);
+    game.hintText = t("hint_text_suspect", {s: C.suspectName(gc, hint.row, lang), x: xName});
+    game.feedback = "";
+    saveGame();
+    renderCase();
+  }
+  function accuse() {
+    if (!game) return;
+    var gc = game.caseData;
+    var a = game.accusation;
+    if (a.culprit < 0 || a.weapon < 0 || a.location < 0) {
+      game.feedback = t("fb_incomplete");
+      saveGame();
+      renderCase();
+      return;
+    }
+    var correct = a.culprit === gc.solution.culprit && a.weapon === gc.solution.weapon && a.location === gc.solution.location;
+    if (correct) {
+      var seconds = elapsedSeconds();
+      var score = C.scoreFor(gc.difficulty, seconds, game.hintsUsed, game.wrongChecks);
+      stats.solvedCount += 1;
+      stats.streak += 1;
+      stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+      if (stats.bestTimeSeconds === 0 || seconds < stats.bestTimeSeconds) stats.bestTimeSeconds = seconds;
+      stats.lastScore = score;
+      saveStats();
+      var body = t("won_body", {time: C.fmtTime(seconds), score: score, streak: stats.streak});
+      var heading = t("won_h");
+      game = null;
+      saveGame();
+      $("game-card").style.display = "none";
+      renderStats();
+      showResult("win", heading, body);
+      return;
+    }
+    game.wrongAccusations += 1;
+    if (game.wrongAccusations >= 3) {
+      var lostBody = t("lost_body", {
+        culprit: C.suspectName(gc, gc.solution.culprit, lang),
+        weapon: C.weaponName(gc, gc.solution.weapon, lang),
+        location: C.locationName(gc, gc.solution.location, lang)
+      });
+      var lostHeading = t("lost_h");
+      stats.streak = 0;
+      saveStats();
+      game = null;
+      saveGame();
+      $("game-card").style.display = "none";
+      renderStats();
+      showResult("lose", lostHeading, lostBody);
+      return;
+    }
+    game.feedback = t("fb_wrong_accuse", {n: 3 - game.wrongAccusations});
+    game.hintText = "";
+    saveGame();
+    renderCase();
+  }
+  document.querySelectorAll("[data-diff]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      difficulty = b.getAttribute("data-diff");
+      renderStatic();
+    });
+  });
+  $("start-btn").addEventListener("click", startCase);
+  $("check-btn").addEventListener("click", checkGrid);
+  $("hint-btn").addEventListener("click", useHint);
+  $("abandon-btn").addEventListener("click", abandonCase);
+  $("accuse-btn").addEventListener("click", accuse);
+  $("grid-weapons").addEventListener("click", onGridClick);
+  $("grid-locations").addEventListener("click", onGridClick);
+  [["acc-culprit", "culprit"], ["acc-weapon", "weapon"], ["acc-location", "location"]].forEach(function (pair) {
+    $(pair[0]).addEventListener("change", function (ev) {
+      if (!game) return;
+      game.accusation[pair[1]] = parseInt(ev.target.value, 10);
+      saveGame();
+    });
+  });
+  $("lang-toggle").addEventListener("click", function () {
+    lang = lang === "ar" ? "en" : "ar";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    if (game) { game.feedback = ""; game.hintText = ""; saveGame(); }
+    renderStatic();
+    hideResult();
+    if (game) renderCase();
+    renderStats();
+  });
+  setInterval(function () {
+    if (game) $("timer").textContent = C.fmtTime(elapsedSeconds());
+  }, 500);
+  renderStatic();
+  renderStats();
+  if (game) renderCase();
+})();
+</script>
+</body>
+</html>
