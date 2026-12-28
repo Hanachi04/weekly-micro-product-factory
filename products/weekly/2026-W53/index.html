@@ -48,6 +48,7 @@ select{width:100%;padding:.55rem;border:1px solid #4c3566;border-radius:9px;font
 .result.win{background:#1d3325;border:1px solid #2e7d4f}
 .result.lose{background:#3a1f1b;border:1px solid #b03a30}
 .result h2{font-size:1.3rem;margin-bottom:.4rem}
+.result .btn-row{justify-content:center}
 .guide{border:1px solid #4c3566;background:#241733;border-radius:12px;padding:.7rem .9rem;margin-top:.9rem}
 .guide summary{cursor:pointer;font-weight:700;color:#f5c86b;font-size:.98rem}
 .guide-body{margin-top:.6rem;line-height:1.9;font-size:.92rem;color:#e8dcf5}
@@ -64,7 +65,7 @@ footer{max-width:760px;margin:0 auto;font-size:.8rem;color:#8d7bb0;line-height:1
 <p class="desc" id="app-subtitle"></p>
 </header>
 <div class="wrap">
-<div class="card">
+<section class="card page" id="setup-page" data-page="setup">
 <h2 id="setup-h"></h2>
 <p class="note" id="howto"></p>
 <h3 id="diff-h"></h3>
@@ -79,14 +80,10 @@ footer{max-width:760px;margin:0 auto;font-size:.8rem;color:#8d7bb0;line-height:1
 <summary class="guide-title"></summary>
 <div class="guide-body"></div>
 </details>
-</div>
-<div class="card" id="game-card" style="display:none">
+</section>
+<section class="card page" id="game-page" data-page="game" style="display:none">
 <h2 id="case-title"></h2>
 <p class="note" id="case-intro"></p>
-<details class="guide">
-<summary class="guide-title"></summary>
-<div class="guide-body"></div>
-</details>
 <div class="timer" id="timer">00:00</div>
 <h3 id="clues-h"></h3>
 <ol class="clues" id="clues"></ol>
@@ -110,7 +107,7 @@ footer{max-width:760px;margin:0 auto;font-size:.8rem;color:#8d7bb0;line-height:1
 </div>
 <div class="btn-row"><button type="button" id="accuse-btn"></button></div>
 <p class="note" id="attempts"></p>
-</div>
+</section>
 <div class="result" id="result"></div>
 </div>
 <footer id="footer"></footer>
@@ -169,6 +166,7 @@ var STRINGS = {
     hint_text_suspect: "تلميح: {s} مرتبط فعلًا بـ {x}.",
     won_h: "أحسنت أيها المحقق!", won_body: "حللت القضية في {time} وحصلت على {score} نقطة. السلسلة الحالية: {streak}.",
     lost_h: "انتهت المحاولات", lost_body: "القاتل الحقيقي: {culprit}، بالسلاح: {weapon}، في المكان: {location}. جرّب قضية جديدة.",
+    back_setup: "عودة للإعداد",
     footer: "لعبة أصلية تعمل بالكامل داخل متصفحك: بلا حساب ولا خادم، وتُحفظ إحصاءاتك محليًا فقط."
   },
   en: {
@@ -199,6 +197,7 @@ var STRINGS = {
     hint_text_suspect: "Hint: {s} is indeed paired with {x}.",
     won_h: "Well done, detective!", won_body: "You solved the case in {time} and scored {score} points. Current streak: {streak}.",
     lost_h: "Out of attempts", lost_body: "The real culprit: {culprit}, with the {weapon}, in the {location}. Try a new case.",
+    back_setup: "Back to setup",
     footer: "An original game that runs entirely in your browser: no account, no server, and your stats stay local only."
   }
 };
@@ -490,15 +489,29 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
     return Math.max(0, Math.floor((Date.now() - game.startedAt) / 1000));
   }
   function renderGuide() {
+    // A single guide, on the setup page only (no duplicate on the game page).
     var S = C.strings(lang);
-    document.querySelectorAll(".guide-title").forEach(function (el) { el.textContent = S.guide_title || ""; });
-    document.querySelectorAll(".guide-body").forEach(function (body) {
-      body.innerHTML = "";
-      (S.guide_sections || []).forEach(function (section) {
-        var h = document.createElement("h4"); h.textContent = section[0]; body.appendChild(h);
-        (section[1] || []).forEach(function (text) { var p = document.createElement("p"); p.textContent = text; body.appendChild(p); });
-      });
+    var titleEl = document.querySelector(".guide-title");
+    if (titleEl) titleEl.textContent = S.guide_title || "";
+    var body = document.querySelector(".guide-body");
+    if (!body) return;
+    body.innerHTML = "";
+    (S.guide_sections || []).forEach(function (section) {
+      var h = document.createElement("h4"); h.textContent = section[0]; body.appendChild(h);
+      (section[1] || []).forEach(function (text) { var p = document.createElement("p"); p.textContent = text; body.appendChild(p); });
     });
+  }
+  function scrollToTop() {
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
+  function showPage(page, shouldScroll) {
+    // Two pages: "setup" (home) and "game"; "result" replaces both after a case ends.
+    var setup = $("setup-page");
+    var gamePage = $("game-page");
+    if (setup) setup.style.display = page === "setup" ? "" : "none";
+    if (gamePage) gamePage.style.display = page === "game" ? "" : "none";
+    if (page !== "result") hideResult();
+    if (shouldScroll !== false) scrollToTop();
   }
   function renderStatic() {
     renderGuide();
@@ -616,7 +629,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
   }
   function renderCase() {
     var gc = game.caseData;
-    $("game-card").style.display = "";
+    showPage("game", false);
     $("case-title").textContent = C.pools(lang).titles[gc.titleIdx];
     $("case-intro").textContent = t("intro", {victim: C.pools(lang).victims[gc.victimIdx]});
     var cluesEl = $("clues");
@@ -645,6 +658,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
     $("timer").textContent = C.fmtTime(elapsedSeconds());
   }
   function showResult(kind, heading, body) {
+    showPage("result");
     var box = $("result");
     box.className = "result show " + kind;
     box.innerHTML = "";
@@ -652,13 +666,22 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
     h.textContent = heading;
     var p = document.createElement("p");
     p.textContent = body;
+    var row = document.createElement("div");
+    row.className = "btn-row";
     var btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = t("newcase");
     btn.addEventListener("click", startCase);
+    var backBtn = document.createElement("button");
+    backBtn.type = "button";
+    backBtn.className = "ghost";
+    backBtn.textContent = t("back_setup");
+    backBtn.addEventListener("click", function () { showPage("setup"); });
+    row.appendChild(btn);
+    row.appendChild(backBtn);
     box.appendChild(h);
     box.appendChild(p);
-    box.appendChild(btn);
+    box.appendChild(row);
   }
   function hideResult() { $("result").className = "result"; $("result").innerHTML = ""; }
   function startCase() {
@@ -679,13 +702,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
     saveGame();
     hideResult();
     renderCase();
+    showPage("game");
     renderStats();
   }
   function abandonCase() {
     game = null;
     saveGame();
-    $("game-card").style.display = "none";
     hideResult();
+    showPage("setup");
   }
   function cycleMark(gridKey, row, col) {
     if (!game) return;
@@ -768,7 +792,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
       var heading = t("won_h");
       game = null;
       saveGame();
-      $("game-card").style.display = "none";
       renderStats();
       showResult("win", heading, body);
       return;
@@ -785,7 +808,6 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
       saveStats();
       game = null;
       saveGame();
-      $("game-card").style.display = "none";
       renderStats();
       showResult("lose", lostHeading, lostBody);
       return;
@@ -819,9 +841,11 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
     lang = lang === "ar" ? "en" : "ar";
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     if (game) { game.feedback = ""; game.hintText = ""; saveGame(); }
+    var resultWasVisible = $("result").classList.contains("show");
     renderStatic();
-    hideResult();
     if (game) renderCase();
+    else if (resultWasVisible) showPage("result", false);
+    else showPage("setup", false);
     renderStats();
   });
   setInterval(function () {
@@ -830,6 +854,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
   renderStatic();
   renderStats();
   if (game) renderCase();
+  else showPage("setup", false);
 })();
 </script>
 </body>

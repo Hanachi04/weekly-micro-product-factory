@@ -136,10 +136,36 @@ console.log("unique-solution cases verified across easy/medium/hard in ar+en");
 
 def test_w53_guide_present_in_both_languages():
     page = _page()
-    assert page.count('class="guide-title"') >= 2
-    assert page.count('class="guide-body"') >= 2
+    # One guide only: a single guide block on the setup page, in both languages'
+    # strings. The game page must not repeat it.
+    assert page.count('class="guide-title"') == 1
+    assert page.count('class="guide-body"') == 1
+    assert page.count('<details class="guide"') == 1
     assert '<details class="guide" open>' in page
     assert page.count("guide_title:") == 2
     assert page.count("guide_sections:") == 2
     assert "دليل اللعب" in page
     assert "How to play" in page
+
+
+def test_w53_two_pages_setup_then_game():
+    page = _page()
+    assert 'id="setup-page"' in page
+    assert 'id="game-page"' in page
+    assert 'data-page="setup"' in page
+    assert 'data-page="game"' in page
+    assert 'id="game-card"' not in page
+    # The single guide lives on the setup page, before the game page.
+    assert page.index('id="setup-page"') < page.index('<details class="guide"') < page.index('id="game-page"')
+    # Game essentials live on the game page.
+    game_start = page.index('id="game-page"')
+    game_end = page.index('id="result"')
+    for needle in ('id="clues"', 'id="grid-weapons"', 'id="grid-locations"', 'id="accuse-btn"', 'id="abandon-btn"'):
+        assert game_start < page.index(needle) < game_end, needle
+    # Navigation: starting a case switches to the game page and scrolls to top;
+    # abandoning / finishing returns to setup or the result page.
+    assert 'showPage("game"' in page
+    assert 'showPage("setup"' in page
+    assert 'showPage("result"' in page
+    assert "window.scrollTo(0, 0)" in page
+    assert '$("start-btn").addEventListener("click", startCase)' in page
