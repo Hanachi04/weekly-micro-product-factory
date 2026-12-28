@@ -48,6 +48,11 @@ select{width:100%;padding:.55rem;border:1px solid #4c3566;border-radius:9px;font
 .result.win{background:#1d3325;border:1px solid #2e7d4f}
 .result.lose{background:#3a1f1b;border:1px solid #b03a30}
 .result h2{font-size:1.3rem;margin-bottom:.4rem}
+.guide{border:1px solid #4c3566;background:#241733;border-radius:12px;padding:.7rem .9rem;margin-top:.9rem}
+.guide summary{cursor:pointer;font-weight:700;color:#f5c86b;font-size:.98rem}
+.guide-body{margin-top:.6rem;line-height:1.9;font-size:.92rem;color:#e8dcf5}
+.guide-body h4{color:#f5c86b;margin:.7rem 0 .25rem;font-size:.95rem}
+.guide-body p{margin-bottom:.35rem}
 .langbtn{float:inline-end}
 footer{max-width:760px;margin:0 auto;font-size:.8rem;color:#8d7bb0;line-height:1.7;text-align:center;padding-bottom:1rem}
 </style>
@@ -70,10 +75,18 @@ footer{max-width:760px;margin:0 auto;font-size:.8rem;color:#8d7bb0;line-height:1
 </div>
 <div class="btn-row"><button type="button" id="start-btn"></button></div>
 <div class="stats" id="stats"></div>
+<details class="guide" open>
+<summary class="guide-title"></summary>
+<div class="guide-body"></div>
+</details>
 </div>
 <div class="card" id="game-card" style="display:none">
 <h2 id="case-title"></h2>
 <p class="note" id="case-intro"></p>
+<details class="guide">
+<summary class="guide-title"></summary>
+<div class="guide-body"></div>
+</details>
 <div class="timer" id="timer">00:00</div>
 <h3 id="clues-h"></h3>
 <ol class="clues" id="clues"></ol>
@@ -130,7 +143,9 @@ var DIFFICULTY_INFO = {
 var STRINGS = {
   ar: {
     subtitle: "لعبة استنتاج منطقي عربية أصلية: اقرأ الأدلة، املأ شبكتي الاستنتاج، ثم اتّهم القاتل والسلاح والمكان.",
-    howto: "وُجدت جثة في المنزل وعندك ثلاثة مشتبهون أو أكثر. كل دليل جملة صادقة أو كاذبة عن الارتباطات: اضغط خلية للتبديل بين فارغ وعلامة صح وعلامة خطأ. تحقق من شبكتك أو خذ تلميحًا (٥ كحد أقصى)، ثم قدّم اتهامك: عندك ٣ محاولات فقط.",
+    howto: "وُجدت جثة في المنزل وعندك ثلاثة مشتبهون أو أكثر. كل دليل جملة صحيحة كما هي مكتوبة، إثباتًا أو نفيًا: اضغط خلية للتبديل بين فارغ وعلامة صح وعلامة خطأ. الشرح الكامل في قسم «دليل اللعب» أسفله. تحقق من شبكتك أو خذ تلميحًا (٥ كحد أقصى)، ثم قدّم اتهامك: عندك ٣ محاولات فقط.",
+    guide_title: "دليل اللعب — كيف تحل القضية؟",
+    guide_sections: [["الهدف", ["في كل قضية وُجد شخص ميت داخل المنزل، وعليك أن تكتشف ثلاثة أشياء: من القاتل؟ وبأي سلاح؟ وأين وقعت الجريمة؟", "لكل مشتبه به سلاح واحد ومكان واحد في الحل الكامل، ولكل سلاح ومكان مشتبه به واحد فقط؛ لذلك توجد شبكتان: المشتبهون × الأسلحة، والمشتبهون × الأماكن."]], ["كيف تقرأ الأدلة", ["الأدلة كلها صحيحة كما هي مكتوبة، إثباتًا أو نفيًا: جملة مثل «ليلى استخدمت الحبل» أو «ليلى كانت في المكتبة» إثبات مباشر، وجملة مثل «عمر لم يستخدم الحبل» أو «عمر لم يكن في المكتبة» نفي مؤكد تستبعده بعلامة خطأ.", "لا توجد أدلة كاذبة لتصطادك؛ الصعوبة في الجمع بين الأدلة حتى لا يبقى إلا حل وحيد. بعض الأدلة تتكلم عن القاتل نفسه («القاتل استخدم...»، «القاتل كان في...») وبعضها عن سلاح ومكانه («الحبل كان في المكتبة»)."]], ["كيف تملأ الشبكتين", ["اضغط أي خلية للتبديل بين: فارغ، ثم علامة صح ✓ بمعنى «هذا الارتباط مؤكد»، ثم علامة خطأ ✗ بمعنى «هذا الارتباط مستحيل».", "ابدأ بالأدلة المباشرة فضع علاماتها، ثم تابع بالاستنتاج والإقصاء حتى تمتلئ الشبكتان، فتظهر لك الثلاثية: القاتل وسلاحه ومكانه."]], ["قواعد الإقصاء والربط", ["في كل صف وكل عمود توجد علامة صح واحدة فقط: إذا وضعت ✓ لمشتبه مع سلاح، ضع ✗ لبقية أسلحة ذلك المشتبه، ولنفس السلاح مع بقية المشتبهين. القاعدة نفسها في شبكة الأماكن.", "إذا بقيت خلية واحدة غير مستبعدة في صف أو عمود، فهي ✓ حتمًا، حتى لو لم يقلها دليل مباشر.", "اربط الشبكتين بأدلة السلاح والمكان: إذا عرفت من بيده السلاح، وعرفت مكان السلاح، فذلك المشتبه كان في ذلك المكان."]], ["مثال سريع", ["مثال مصغّر: «ليلى استخدمت الحبل» تعني ✓ في تقاطع ليلى مع الحبل، و✗ للحبل مع كل مشتبه آخر. و«الحبل كان في المكتبة» تعني، بما أن الحبل بيد ليلى، أن ليلى كانت في المكتبة: ✓ في تقاطع ليلى مع المكتبة.", "ولو قال دليل آخر «عمر لم يكن في المكتبة» فهو يؤكد نفس النتيجة من جهة أخرى، ويستبعد عمر من ذلك المكان."]], ["التلميحات والتحقق والنقاط", ["زر «تحقق من الشبكة» يخبرك بعدد العلامات الخاطئة فقط، دون مواضعها؛ وكل تحقق فيه أخطاء يخصم ١٠ نقاط من نتيجتك النهائية.", "زر «تلميح» يكشف ارتباطًا صحيحًا واحدًا ويضعه ✓ تلقائيًا، بحد أقصى ٥ تلميحات في القضية، وكل تلميح يخصم ١٥ نقطة — فلا تضيّعه على ارتباط كنت ستعرفه.", "النتيجة تبدأ من ١٠٠ أو ٢٠٠ أو ٣٥٠ نقطة حسب الصعوبة (٣، ٤، ٥ مشتبهون)، وتنقص ٥ نقاط عن كل دقيقة كاملة، ولا تنزل عن ٢٥ نقطة. تُحفظ سلسلة انتصاراتك وأفضل وقت لك محليًا في متصفحك."]], ["الاتهام النهائي", ["عندما تتأكد من الحل، اختر القاتل والسلاح والمكان ثم اضغط «اتّهم الآن». عندك ٣ محاولات فقط، والاتهام الخاطئ لا يكشف أي جزء من الحل؛ وبعد المحاولة الثالثة الخاطئة تُغلق القضية خطأً ويُكشف الحل الكامل.", "يمكنك إنهاء القضية في أي وقت بزر «تخلَّ عن القضية» والعودة للإعداد، واختيار صعوبة أخرى أو بدء قضية جديدة."]]],
     difficulty: "الصعوبة",
     easy: "سهلة — ٣ مشتبهون", medium: "متوسطة — ٤ مشتبهون", hard: "صعبة — ٥ مشتبهون",
     start: "ابدأ قضية جديدة", newcase: "قضية جديدة",
@@ -158,7 +173,9 @@ var STRINGS = {
   },
   en: {
     subtitle: "An original logic-deduction game: read the clues, fill the two deduction grids, then name the culprit, weapon and location.",
-    howto: "A body was found in the house and there are three or more suspects. Every clue is a true or false statement about pairings: tap a cell to cycle empty, check, cross. Check your grid or take a hint (5 max), then accuse: you only get 3 attempts.",
+    howto: "A body was found in the house and there are three or more suspects. Every clue is true as written, an affirmation or a denial: tap a cell to cycle empty, check, cross. The full guide is in How to play below. Check your grid or take a hint (5 max), then accuse: you only get 3 attempts.",
+    guide_title: "How to play — solve the case step by step",
+    guide_sections: [["The goal", ["Someone has been found dead in the house. You must discover three things: who is the culprit, with which weapon, and where did it happen?", "In the full solution each suspect has exactly one weapon and one location, and each weapon and location belongs to exactly one suspect. That is why there are two grids: Suspects × Weapons and Suspects × Locations."]], ["How to read the clues", ["Every clue is true as written, as an affirmation or a denial: Layla used the rope or Layla was in the library affirms a pairing directly, while Omar did not use the rope or Omar was not in the library rules a pairing out for certain.", "There are no lying clues waiting to trap you; the challenge is combining them until only one solution remains. Some clues speak about the culprit himself, some about a suspect, and some about a weapon and where it was."]], ["Filling the two grids", ["Tap any cell to cycle: empty, then a check mark meaning this pairing is certain, then a cross meaning this pairing is impossible.", "Start with the direct clues and mark them, then keep deducing and eliminating until both grids are complete and the triple stands out: culprit, weapon and location."]], ["Elimination and linking rules", ["Each row and column holds exactly one check mark: if you check a suspect with a weapon, cross that weapon for every other suspect and every other weapon for that suspect. The same rule applies in the locations grid.", "If only one cell remains uncrossed in a row or column, it must be the check mark, even if no clue states it directly.", "Link the grids with weapon-and-location clues: if you know who held a weapon and where that weapon was, that suspect was in that location."]], ["A quick example", ["Mini example: Layla used the rope means a check where Layla meets the rope, and a cross for the rope with every other suspect. The rope was in the library then means, since Layla held it, that Layla was in the library: a check where Layla meets the library.", "If another clue says Omar was not in the library, it confirms the same result from the other side and eliminates Omar from that location."]], ["Hints, checking and scoring", ["The Check grid button tells you only how many marks are wrong, not where; every check that finds mistakes costs 10 points from your final score.", "The Hint button reveals one correct pairing and checks it for you, up to 5 hints per case, and each hint costs 15 points, so do not spend one on a pairing you would have found yourself.", "Your score starts at 100, 200 or 350 depending on difficulty (3, 4 or 5 suspects), loses 5 points per full minute, and never drops below 25. Your win streak and best time are saved locally in your browser."]], ["The final accusation", ["When you are sure, choose the culprit, the weapon and the location, then press Accuse now. You get only 3 attempts, and a wrong accusation reveals no part of the answer; after the third wrong attempt the case closes wrongly and the full solution is revealed.", "You can abandon a case at any time with the Abandon case button, return to setup, pick another difficulty, or start a new case."]]],
     difficulty: "Difficulty",
     easy: "Easy — 3 suspects", medium: "Medium — 4 suspects", hard: "Hard — 5 suspects",
     start: "Start a new case", newcase: "New case",
@@ -472,7 +489,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports = Detectiv
     if (!game || !game.startedAt) return 0;
     return Math.max(0, Math.floor((Date.now() - game.startedAt) / 1000));
   }
+  function renderGuide() {
+    var S = C.strings(lang);
+    document.querySelectorAll(".guide-title").forEach(function (el) { el.textContent = S.guide_title || ""; });
+    document.querySelectorAll(".guide-body").forEach(function (body) {
+      body.innerHTML = "";
+      (S.guide_sections || []).forEach(function (section) {
+        var h = document.createElement("h4"); h.textContent = section[0]; body.appendChild(h);
+        (section[1] || []).forEach(function (text) { var p = document.createElement("p"); p.textContent = text; body.appendChild(p); });
+      });
+    });
+  }
   function renderStatic() {
+    renderGuide();
     var d = document.documentElement;
     d.lang = lang;
     d.dir = lang === "ar" ? "rtl" : "ltr";
